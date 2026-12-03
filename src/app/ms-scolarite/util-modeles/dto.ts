@@ -991,3 +991,112 @@ export interface FicheMembreDto {
   estMoi: boolean;
   dernierDirection: boolean;
 }
+
+// ---------------------------------------------------------------- Rapports (§ 5.14)
+export interface RapportPeriodeDto {
+  periode: PeriodeDto;
+  periodes: PeriodeDto[];
+  cycles: CycleCode[];
+  peutExporter: boolean;
+}
+
+export interface LigneMoyenneDto {
+  classeId: string;
+  classeNom: string;
+  cycle: CycleCode;
+  effectif: number;
+  /** Moyenne /20 ; null pour la crèche et la maternelle. */
+  moyenne: number | null;
+  /** Pourcentage de domaines acquis (maternelle). */
+  acquis: number | null;
+  tauxReussite: number | null;
+}
+
+export interface EleveSuiviDto {
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode;
+  moyenne: number | null;
+  matieresFaibles: number;
+}
+
+export interface RapportAcademiqueDto extends RapportPeriodeDto {
+  tauxReussite: number | null;
+  moyenneEtablissement: number | null;
+  enDifficulte: number;
+  lignes: LigneMoyenneDto[];
+  aSuivre: EleveSuiviDto[];
+  seuilReussite: number;
+}
+
+export interface LignePresenceRapportDto {
+  classeId: string;
+  classeNom: string;
+  cycle: CycleCode;
+  effectif: number;
+  jours: number;
+  absences: number;
+  nonJustifiees: number;
+  retards: number;
+  taux: number | null;
+}
+
+export interface EleveAbsentDto {
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode;
+  absences: number;
+  nonJustifiees: number;
+  retards: number;
+}
+
+export interface RapportPresenceDto extends RapportPeriodeDto {
+  tauxGlobal: number | null;
+  absences: number;
+  nonJustifiees: number;
+  retards: number;
+  lignes: LignePresenceRapportDto[];
+  eleves: EleveAbsentDto[];
+}
+
+export interface LigneFinanceRapportDto {
+  cycle: CycleCode;
+  eleves: number;
+  attendu: number;
+  encaisse: number;
+  reste: number;
+  echu: number;
+  taux: number | null;
+}
+
+export interface RapportFinancesDto extends RapportPeriodeDto {
+  attendu: number;
+  encaisse: number;
+  taux: number | null;
+  echu: number;
+  parCycle: LigneFinanceRapportDto[];
+  parMode: { mode: string; libelle: string; nombre: number; montant: number }[];
+}
+
+export interface LigneEffectifDto {
+  classeId: string;
+  classeNom: string;
+  cycle: CycleCode;
+  effectif: number;
+  filles: number;
+  garcons: number;
+  capacite: number;
+  remplissage: number;
+  nouveaux: number;
+}
+
+export interface RapportEffectifsDto extends RapportPeriodeDto {
+  eleves: number;
+  filles: number;
+  garcons: number;
+  nouveaux: number;
+  placesLibres: number;
+  lignes: LigneEffectifDto[];
+}

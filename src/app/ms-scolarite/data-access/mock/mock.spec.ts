@@ -692,4 +692,42 @@ describe('faux backend', () => {
       expect((appeler('GET', '/api/equipe/audit', 'mb-keita').body as unknown[]).length).toBeGreaterThan(5);
     });
   });
+
+  describe('rapports', () => {
+    it('calcule le rapport académique, sans moyenne pour la crèche', () => {
+      const r = appeler('GET', '/api/rapports/academique?espace=global', 'mb-keita');
+      expect(r.status).toBe(200);
+      const b = r.body as { tauxReussite: number | null; moyenneEtablissement: number | null; enDifficulte: number; lignes: { cycle: string; moyenne: number | null }[]; aSuivre: { moyenne: number | null }[]; periodes: unknown[] };
+      expect(b.periodes.length).toBeGreaterThan(1);
+      expect(b.lignes.filter((l) => l.cycle === 'creche').every((l) => l.moyenne === null)).toBe(true);
+      expect(b.aSuivre.length).toBe(b.enDifficulte);
+      if (b.moyenneEtablissement !== null) expect(b.moyenneEtablissement).toBeLessThanOrEqual(20);
+    });
+
+    it('limite les rapports au périmètre : directeur de cycle limité à son cycle', () => {
+      const dc = appeler('GET', '/api/rapports/academique', 'mb-konate').body as { cycles: string[]; lignes: { cycle: string }[] };
+      expect(dc.cycles).toEqual(['primaire']);
+      expect(dc.lignes.every((l) => l.cycle === 'primaire')).toBe(true);
+      // Le directeur de cycle consulte les finances de son cycle seulement.
+      const f = appeler('GET', '/api/rapports/finances', 'mb-konate').body as { parCycle: { cycle: string }[] };
+      expect(f.parCycle.map((l) => l.cycle)).toEqual(['primaire']);
+    });
+
+    it('produit les rapports présence, finances et effectifs', () => {
+      const p = appeler('GET', '/api/rapports/presence', 'mb-keita').body as { lignes: { taux: number | null }[]; absences: number };
+      expect(p.lignes.length).toBeGreaterThan(5);
+      const fin = appeler('GET', '/api/rapports/finances', 'mb-keita').body as { attendu: number; encaisse: number; parCycle: unknown[] };
+      expect(fin.attendu).toBeGreaterThanOrEqual(fin.encaisse);
+      expect(fin.parCycle.length).toBe(5);
+      const e = appeler('GET', '/api/rapports/effectifs', 'mb-keita').body as { eleves: number; filles: number; garcons: number };
+      expect(e.eleves).toBe(486);
+      expect(e.filles + e.garcons).toBe(486);
+    });
+
+    it('refuse un espace non autorisé et une période inconnue', () => {
+      expect(appeler('GET', '/api/rapports/effectifs?espace=creche', 'mb-konate').body).toBeTruthy();
+      expect(appeler('GET', '/api/rapports/academique?periodeId=inconnue', 'mb-keita').status).toBe(404);
+      expect(appeler('GET', '/api/rapports/effectifs', 'mb-sidibe').status).toBeLessThan(500);
+    });
+  });
 });

@@ -12,6 +12,7 @@ import { ROUTES_CALENDRIER } from './calendrier';
 import { ROUTES_COMMUNICATION } from './communication';
 import { ROUTES_FINANCES } from './finances';
 import { ROUTES_EQUIPE } from './equipe';
+import { ROUTES_RAPPORTS } from './rapports';
 import { ROUTES_EDT } from './edt';
 import { ROUTES_PARAMETRES } from './parametres';
 import { ROUTES_ELEVES } from './eleves';
@@ -44,4 +45,5 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_COMMUNICATION);
   enregistrer(ROUTES_CALENDRIER);
   enregistrer(ROUTES_EQUIPE);
+  enregistrer(ROUTES_RAPPORTS);
 }

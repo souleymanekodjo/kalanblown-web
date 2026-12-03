@@ -129,6 +129,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'rapports',
+        data: { titre: 'Rapports' },
+        loadComponent: () => import('./features/rapports/rapports').then((m) => m.Rapports),
+      },
+      {
         path: 'calendrier',
         data: { titre: 'Calendrier' },
         loadComponent: () => import('./features/calendrier/calendrier').then((m) => m.Calendrier),
