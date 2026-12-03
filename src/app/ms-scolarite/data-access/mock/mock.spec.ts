@@ -109,4 +109,66 @@ describe('faux backend', () => {
       expect(l.reduce((s, c) => s + c.effectif, 0)).toBe(486);
     });
   });
+
+  describe('admissions et inscription', () => {
+    const nouvelle = (over: Record<string, unknown> = {}) => ({
+      enfant: { nom: 'Testeur', prenom: 'Kadi', sexe: 'F', dateNaissance: '2021-03-10', lieuNaissance: 'Bamako', adresse: 'Hamdallaye' },
+      niveauId: 'niv-ma1',
+      responsables: [{ nom: 'Testeur', prenom: 'Awa', lien: 'Mère', telephone: '+223 70 11 22 33', principal: true }],
+      etapeBrouillon: 7,
+      ...over,
+    });
+
+    it("refuse un âge inférieur au minimum du niveau sans dérogation (RG-ADM-01)", () => {
+      const r = appeler('POST', '/api/admissions', 'mb-keita', nouvelle({ enfant: { nom: 'Petit', prenom: 'Bébé', sexe: 'M', dateNaissance: '2024-05-01', lieuNaissance: '', adresse: '' } }));
+      expect(r.status).toBe(422);
+      expect((r.body as { message: string }).message).toMatch(/Âge insuffisant/);
+    });
+
+    it('détecte un doublon avec un élève déjà inscrit (409)', () => {
+      const e = db.eleves[0];
+      const r = appeler('POST', '/api/admissions', 'mb-keita', nouvelle({ enfant: { nom: e.nom, prenom: e.prenom, sexe: e.sexe, dateNaissance: e.dateNaissance, lieuNaissance: '', adresse: '' } }));
+      expect(r.status).toBe(409);
+    });
+
+    it('valide le format du téléphone du responsable', () => {
+      const r = appeler('POST', '/api/admissions', 'mb-keita', nouvelle({ responsables: [{ nom: 'X', prenom: 'Y', lien: 'Père', telephone: '12345', principal: true }] }));
+      expect(r.status).toBe(422);
+    });
+
+    it("inscrit un élève : pièces obligatoires, classe, matricule, échéancier, SMS", () => {
+      const cree = appeler('POST', '/api/admissions', 'mb-keita', nouvelle());
+      expect(cree.status).toBe(201);
+      const id = (cree.body as { demande: { id: string } }).demande.id;
+      // pièces manquantes → refus
+      const refus = appeler('POST', `/api/admissions/${id}/transition`, 'mb-keita', { statut: 'inscrit', classeId: 'cls-ma-ps' });
+      expect(refus.status).toBe(422);
+      for (const t of ['acte_naissance', 'carnet_vaccination', 'photo']) appeler('POST', `/api/admissions/${id}/pieces`, 'mb-keita', { type: t, recue: true });
+      const avant = db.eleves.length;
+      const ok = appeler('POST', `/api/admissions/${id}/transition`, 'mb-keita', { statut: 'inscrit', classeId: 'cls-ma-ps' });
+      expect(ok.status).toBe(201);
+      expect(db.eleves.length).toBe(avant + 1);
+      const e = db.eleves[db.eleves.length - 1];
+      expect(e.matricule).toMatch(/^MA-2026-\d{4}$/);
+      expect(db.echeancier.filter((l) => l.eleveId === e.id).length).toBeGreaterThan(0);
+      expect(db.envois[0].evenement).toBe('Inscription confirmée');
+      expect(db.admissions.find((d) => d.id === id)!.statut).toBe('inscrit');
+    });
+
+    it("refuse l'inscription dans une classe complète (409)", () => {
+      const cree = appeler('POST', '/api/admissions', 'mb-keita', nouvelle({ enfant: { nom: 'Plein', prenom: 'Test', sexe: 'M', dateNaissance: '2021-01-10', lieuNaissance: '', adresse: '' } }));
+      const id = (cree.body as { demande: { id: string } }).demande.id;
+      for (const t of ['acte_naissance', 'carnet_vaccination', 'photo']) appeler('POST', `/api/admissions/${id}/pieces`, 'mb-keita', { type: t, recue: true });
+      db.classes.find((c) => c.id === 'cls-ma-ps')!.capacite = db.inscriptions.filter((i) => i.active && i.classeId === 'cls-ma-ps').length;
+      expect(appeler('POST', `/api/admissions/${id}/transition`, 'mb-keita', { statut: 'inscrit', classeId: 'cls-ma-ps' }).status).toBe(409);
+    });
+
+    it("n'autorise pas une décision sans la permission", () => {
+      const r = appeler('POST', '/api/admissions/adm-001/transition', 'mb-sidibe', { statut: 'refuse', motif: 'Test' });
+      // Secrétariat possède admissions.decider : la transition passe ; un enseignant n'a pas même le droit de gérer
+      expect([200, 201]).toContain(r.status);
+      const enseignant = db.membres.find((m) => m.fonctionId === 'fn-enseignant')!;
+      expect(appeler('POST', '/api/admissions/adm-002/transition', enseignant.id, { statut: 'refuse', motif: 'Test' }).status).toBe(403);
+    });
+  });
 });

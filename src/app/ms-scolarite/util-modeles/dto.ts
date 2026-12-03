@@ -166,3 +166,34 @@ export interface ClasseDto {
   examen: string;
   statut: 'ouverte' | 'presque_complete' | 'complete' | 'depassee';
 }
+
+// ---------------------------------------------------------------- Admissions
+export interface AdmissionListeDto {
+  id: string;
+  numero: string;
+  candidat: string;
+  sexe: 'F' | 'M';
+  niveauId: string;
+  niveauNom: string;
+  cycle: CycleCode;
+  parentNom: string;
+  parentTel: string;
+  creeLe: string;
+  piecesRecues: number;
+  piecesTotal: number;
+  statut: import('./modeles').StatutAdmission;
+  brouillon: boolean;
+}
+
+export interface AdmissionDetailDto {
+  demande: import('./modeles').DemandeAdmission;
+  niveauNom: string;
+  cycle: CycleCode;
+  ageAu31Decembre: number;
+  ageMinimal?: number;
+  transitions: import('./modeles').StatutAdmission[];
+  classesProposees: { id: string; nom: string; effectif: number; capacite: number }[];
+  fratrie: { id: string; nom: string; classe: string }[];
+  frais: { libelle: string; montant: number; remise: number; echeance: string }[];
+  piecesManquantes: string[];
+}

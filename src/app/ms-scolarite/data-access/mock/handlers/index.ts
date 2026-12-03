@@ -1,4 +1,5 @@
 import { enregistrer } from '../routeur';
+import { ROUTES_ADMISSIONS } from './admissions';
 import { ROUTES_AUTH } from './auth';
 import { ROUTES_DEMO } from './demo';
 import { ROUTES_ELEVES } from './eleves';
@@ -16,4 +17,5 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_DEMO);
   enregistrer(ROUTES_RECHERCHE);
   enregistrer(ROUTES_ELEVES);
+  enregistrer(ROUTES_ADMISSIONS);
 }

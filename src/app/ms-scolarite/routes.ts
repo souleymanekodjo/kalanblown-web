@@ -34,6 +34,15 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'admissions',
+        data: { titre: 'Admissions' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admissions/liste-admissions').then((m) => m.ListeAdmissions) },
+          { path: 'nouvelle', data: { titre: 'Nouvelle demande' }, loadComponent: () => import('./features/admissions/nouvelle-demande').then((m) => m.NouvelleDemande) },
+          { path: ':id', data: { titre: 'Dossier' }, loadComponent: () => import('./features/admissions/detail-admission').then((m) => m.DetailAdmission) },
+        ],
+      },
+      {
         path: 'classes',
         data: { titre: 'Classes' },
         children: [
