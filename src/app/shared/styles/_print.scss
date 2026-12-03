@@ -1,0 +1,28 @@
+// Impression A4 (ENF-11) : bulletins, reçus, attestations.
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body {
+    background: var(--kb-blanc);
+  }
+  .no-print,
+  kb-shell aside,
+  kb-shell .tb {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .a4 {
+    box-shadow: none !important;
+    border: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    page-break-after: always;
+  }
+}
+.print-only {
+  display: none;
+}

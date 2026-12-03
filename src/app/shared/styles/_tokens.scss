@@ -1,0 +1,51 @@
+// Charte Kalanblown : SEUL fichier autorisé à contenir des couleurs en dur
+// (vérifié par charte-couleurs.spec.ts). Valeurs relevées sur les maquettes web.
+:root {
+  --kb-primaire: #0F5E5A;
+  --kb-primaire-fonce: #0B4A47;
+  --kb-primaire-doux: #E3EFEE;
+  --kb-survol-ligne: #EEF5F4;
+  --kb-blanc: #FFFFFF;
+
+  --kb-texte: #1C2321;
+  --kb-texte-2: #3D4643;
+  --kb-texte-3: #5C6461;
+
+  --kb-fond: #F6F5F1;
+  --kb-surface: #FFFFFF;
+  --kb-surface-2: #FAFAF7;
+  --kb-bord: #E4E2DA;
+  --kb-bord-fort: #CFCDC4;
+  --kb-separateur: #EFEDE6;
+
+  --kb-danger: #A13A2F;
+  --kb-danger-doux: #FDE9E6;
+  --kb-alerte: #8A5A12;
+  --kb-alerte-doux: #FBF1DE;
+  --kb-succes: #2F6B41;
+  --kb-succes-doux: #E5F2E8;
+  --kb-info: #2D5F8B;
+  --kb-info-doux: #E4EEF8;
+  --kb-neutre-doux: #EFEDE6;
+
+  // Cycles : texte / fond
+  --kb-creche: #9B2C5A;
+  --kb-creche-doux: #FCE8EF;
+  --kb-maternelle: #8A5A12;
+  --kb-maternelle-doux: #FBF1DE;
+  --kb-primaire-cycle: #2D5F8B;
+  --kb-primaire-cycle-doux: #E4EEF8;
+  --kb-college: #5E4387;
+  --kb-college-doux: #F1ECF8;
+  --kb-lycee: #93452A;
+  --kb-lycee-doux: #F8E9E3;
+
+  --kb-ombre: 0 1px 2px rgba(28, 35, 33, 0.08), 0 8px 24px rgba(28, 35, 33, 0.12);
+  --kb-voile: rgba(28, 35, 33, 0.4);
+
+  --kb-rayon: 8px;
+  --kb-rayon-carte: 12px;
+  --kb-h-bouton: 40px;
+  --kb-h-ligne: 54px;
+  --kb-police: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
