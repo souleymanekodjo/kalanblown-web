@@ -223,4 +223,25 @@ describe('faux backend', () => {
       expect(appeler('GET', '/api/presences/appel?classeId=cls-c7a', 'mb-konate').status).toBe(403);
     });
   });
+
+  describe('tableaux de bord', () => {
+    it('affiche les indicateurs de la vue globale (486 élèves, 441 présents, 45 absents)', () => {
+      const d = appeler('GET', '/api/dashboard?espace=global', 'mb-keita').body as { eleves: number; presents: number; absents: number; cycles: unknown[]; finances?: { encaisseMois: number }; tachesTotal: number };
+      expect(d.eleves).toBe(486);
+      expect(d.presents).toBe(441);
+      expect(d.absents).toBe(45);
+      expect(d.cycles).toHaveLength(5);
+      expect(d.finances?.encaisseMois).toBeGreaterThan(0);
+      expect(d.tachesTotal).toBeGreaterThan(5);
+    });
+
+    it('masque les finances sans droit et limite le cycle au périmètre', () => {
+      const d = appeler('GET', '/api/dashboard?espace=global', 'mb-konate').body as { eleves: number; finances?: unknown; cycles: { cycle: string }[] };
+      expect(d.cycles.map((c) => c.cycle)).toEqual(['primaire']);
+      expect(d.eleves).toBe(186);
+      const comptable = appeler('GET', '/api/dashboard?espace=global', 'mb-diarra').body as { finances?: unknown; presencesVisibles: boolean };
+      expect(comptable.finances).toBeDefined();
+      expect(comptable.presencesVisibles).toBe(false);
+    });
+  });
 });

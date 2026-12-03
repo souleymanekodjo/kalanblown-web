@@ -293,3 +293,67 @@ export interface PresenceEleveDto {
   mois: string;
   justifications: AbsenceDto[];
 }
+
+// ---------------------------------------------------------------- Tableaux de bord (§ 5.1)
+export interface LigneCycleDashDto {
+  cycle: CycleCode;
+  classes: number;
+  eleves: number;
+  presents: number;
+  taux: number | null;
+}
+
+export interface LigneClasseDashDto {
+  classeId: string;
+  nom: string;
+  cycle: CycleCode;
+  titulaireNom: string;
+  remplacant?: string;
+  effectif: number;
+  presents: number | null;
+  taux: number | null;
+  appelFait: boolean;
+  /** Étape du circuit de bulletins (1 à 5) ; absente si aucun circuit ouvert. */
+  etapeBulletin?: 1 | 2 | 3 | 4 | 5;
+}
+
+export interface AvancementBulletinDto {
+  cycle: CycleCode;
+  pourcentNotes: number;
+  etape: 1 | 2 | 3 | 4 | 5;
+}
+
+export interface ActiviteRecenteDto {
+  titre: string;
+  detail: string;
+  quand: string;
+}
+
+export interface EcheanceDto {
+  date: string;
+  titre: string;
+}
+
+export interface DashboardDto {
+  espace: string;
+  date: string;
+  eleves: number;
+  presencesVisibles: boolean;
+  presents: number;
+  absents: number;
+  appelsAFaire: number;
+  appelsAFaireNoms: string[];
+  /** Absent si l'utilisateur n'a aucun droit sur les finances. */
+  finances?: { encaisseMois: number; attenduMois: number; impayes: number; famillesImpayes: number; famillesRetard: number };
+  notes: { pourcent: number; cloture: string };
+  bulletinsAValider: string[];
+  cycles: LigneCycleDashDto[];
+  classes: LigneClasseDashDto[];
+  bulletins: AvancementBulletinDto[];
+  taches: import('./modeles').Tache[];
+  tachesTotal: number;
+  activites: ActiviteRecenteDto[];
+  echeances: EcheanceDto[];
+  absencesAJustifier: number;
+  retardsAJustifier: number;
+}

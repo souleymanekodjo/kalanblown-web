@@ -96,6 +96,41 @@ function dtoAbsence(db: Db, p: Presence, maintenant: string): AbsenceDto | null 
   };
 }
 
+
+/** État des appels du jour pour les classes visibles de l'utilisateur (cycles de l'espace demandé). */
+export function classesDuJour(ctx: Contexte, date: string): ClasseJourDto[] {
+  const db = ctx.db;
+  return db.classes
+    .filter((c) => ctx.cyclesVisibles.includes(c.cycle) && ctx.peutSurCycle('presences', 'consulter', c.cycle))
+    .map((c) => {
+      const creneaux = creneauxDuJour(db, c, date);
+      const valides = db.appels.filter((a) => a.classeId === c.id && a.date === date && a.statut === 'valide');
+      const effectif = elevesDeClasse(db, c.id).length;
+      const ids = new Set(valides.map((a) => a.id));
+      const marques = db.presences.filter((p) => ids.has(p.appelId));
+      // Premier appel de la journée : référence du jour (les suivants affinent, mais la maquette compte la journée).
+      const premier = valides.sort((x, y) => x.debut.localeCompare(y.debut))[0];
+      const duPremier = marques.filter((p) => p.appelId === premier?.id);
+      const absents = duPremier.filter((p) => p.statut === 'absent' || p.statut === 'excuse').length;
+      const retards = duPremier.filter((p) => p.statut === 'retard').length;
+      const tit = db.membres.find((m) => m.id === c.titulaireId);
+      const absentTitulaire = tit?.absentAujourdhui && date === ctx.aujourdhui;
+      return {
+        classeId: c.id,
+        nom: c.nom,
+        cycle: c.cycle,
+        titulaireNom: tit ? `${tit.prenom} ${tit.nom}` : '—',
+        remplacant: absentTitulaire ? 'Enseignant absent · remplaçant à prévenir' : undefined,
+        effectif,
+        presents: premier ? effectif - absents : null,
+        absents,
+        retards,
+        fait: !!premier,
+        creneaux,
+      };
+    });
+}
+
 export const ROUTES_PRESENCES: Route[] = [
   {
     methode: 'GET',
@@ -104,35 +139,7 @@ export const ROUTES_PRESENCES: Route[] = [
       ctx.exiger('presences', 'consulter');
       const db = ctx.db;
       const date = ctx.query.get('date') ?? ctx.aujourdhui;
-      const classes: ClasseJourDto[] = db.classes
-        .filter((c) => ctx.cyclesVisibles.includes(c.cycle) && ctx.peutSurCycle('presences', 'consulter', c.cycle))
-        .map((c) => {
-          const creneaux = creneauxDuJour(db, c, date);
-          const valides = db.appels.filter((a) => a.classeId === c.id && a.date === date && a.statut === 'valide');
-          const effectif = elevesDeClasse(db, c.id).length;
-          const ids = new Set(valides.map((a) => a.id));
-          const marques = db.presences.filter((p) => ids.has(p.appelId));
-          // Premier appel de la journée : référence du jour (les suivants affinent, mais la maquette compte la journée).
-          const premier = valides.sort((x, y) => x.debut.localeCompare(y.debut))[0];
-          const duPremier = marques.filter((p) => p.appelId === premier?.id);
-          const absents = duPremier.filter((p) => p.statut === 'absent' || p.statut === 'excuse').length;
-          const retards = duPremier.filter((p) => p.statut === 'retard').length;
-          const tit = db.membres.find((m) => m.id === c.titulaireId);
-          const absentTitulaire = tit?.absentAujourdhui && date === ctx.aujourdhui;
-          return {
-            classeId: c.id,
-            nom: c.nom,
-            cycle: c.cycle,
-            titulaireNom: tit ? `${tit.prenom} ${tit.nom}` : '—',
-            remplacant: absentTitulaire ? 'Enseignant absent · remplaçant à prévenir' : undefined,
-            effectif,
-            presents: premier ? effectif - absents : null,
-            absents,
-            retards,
-            fait: !!premier,
-            creneaux,
-          };
-        });
+      const classes = classesDuJour(ctx, date);
       const faits = classes.filter((c) => c.fait);
       const attendu = date === ctx.aujourdhui ? classes.filter((c) => !c.fait && ctx.maintenant.slice(11, 16) >= '08:30') : [];
       return {
