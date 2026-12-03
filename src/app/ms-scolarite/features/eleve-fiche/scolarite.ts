@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Bandeau, EtatVide, Kpi, Statut } from '@shared/ui/petits-composants';
 import { formaterNombre } from '@shared/utils/format';
@@ -6,14 +6,16 @@ import { BulletinsApi } from '../../data-access/api/bulletins-api';
 import { FicheEleve } from '../../data-access/stores/fiche-eleve';
 import { BulletinDto } from '../../util-modeles/dto';
 import { ETAPES_BULLETIN } from '../../util-modeles/libelles';
+import { OngletDeveloppement } from './developpement';
 
 /** Onglet « Scolarité » de la fiche élève : notes de la période, moyenne, rang, accès au bulletin (SFD § 5.3 et § 5.9). */
 @Component({
   selector: 'kb-fiche-scolarite',
-  imports: [Kpi, Statut, EtatVide, Bandeau, RouterLink],
+  imports: [Kpi, Statut, EtatVide, Bandeau, RouterLink, OngletDeveloppement],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (b(); as b) {
+    @if (prescolaire()) { <kb-fiche-developpement /> }
+    @else if (b(); as b) {
       <div class="page">
         <div class="grid-4">
           <kb-kpi titre="Moyenne" [valeur]="b.moyenne === null ? '—' : nb(b.moyenne) + ' / 20'" [detail]="b.periode.libelle" [ton]="b.moyenne !== null && b.moyenne < 10 ? 'alerte' : 'succes'" />
@@ -51,11 +53,12 @@ export class OngletScolarite {
   readonly nb = (v: number) => formaterNombre(v, 2);
   readonly n = (v: number | null) => (v === null ? '—' : formaterNombre(v, 2));
   readonly etape = () => ETAPES_BULLETIN[this.b()?.etape ?? 1];
+  readonly prescolaire = computed(() => ['creche', 'maternelle'].includes(this.store.classe()?.cycle ?? ''));
 
   constructor() {
     effect(() => {
       const e = this.store.eleve();
-      if (!e) return;
+      if (!e || this.prescolaire()) return;
       untracked(() =>
         this.api.eleve(e.id).subscribe({
           next: (b) => {

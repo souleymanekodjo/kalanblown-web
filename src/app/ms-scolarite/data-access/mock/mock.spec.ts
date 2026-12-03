@@ -376,4 +376,58 @@ describe('faux backend', () => {
       expect(r.status).toBe(403);
     });
   });
+  describe('crèche et maternelle', () => {
+    type J = { classes: { id: string }[]; classe: { id: string }; enfants: { eleveId: string; statut: string; personnesAutorisees: { nom: string }[] }[]; attendus: number; presents: number; absents: number };
+    it('présente le journal du jour avec présents, absents et enfants attendus', () => {
+      const j = appeler('GET', '/api/journal', 'mb-keita').body as J;
+      expect(j.attendus).toBeGreaterThan(10);
+      expect(j.presents + j.absents).toBeLessThanOrEqual(j.attendus);
+      expect(j.enfants.length).toBe(j.attendus);
+    });
+
+    it("exige l'arrivée avant les soins, repas et départs, et vérifie la personne autorisée", () => {
+      const j = appeler('GET', '/api/journal', 'mb-keita').body as J;
+      const attendu = j.enfants.find((e) => e.statut === 'attendu');
+      if (!attendu) return;
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'repas', valeur: 'tout' }).status).toBe(409);
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'arrivee' }).status).toBe(201);
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'arrivee' }).status).toBe(409);
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'repas', valeur: 'beaucoup' }).status).toBe(422);
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'repas', valeur: '¾' }).status).toBe(201);
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'depart', personne: 'Inconnu' }).status).toBe(422);
+      const nom = attendu.personnesAutorisees[0].nom;
+      expect(appeler('POST', '/api/journal/evenements', 'mb-keita', { eleveId: attendu.eleveId, type: 'depart', personne: nom }).status).toBe(201);
+    });
+
+    it('limite une éducatrice à son groupe', () => {
+      const autre = db.classes.filter((c) => c.cycle === 'creche').find((c) => c.titulaireId !== 'mb-dembele')!;
+      expect(appeler('GET', `/api/journal?classeId=${autre.id}`, 'mb-dembele').status).toBe(403);
+    });
+
+    it("enregistre le niveau d'un domaine du carnet et refuse un niveau inconnu", () => {
+      const d = appeler('GET', '/api/developpement?cycle=maternelle', 'mb-keita').body as { classe: { id: string }; periode: { id: string }; lignes: { eleveId: string }[] };
+      const base = { eleveId: d.lignes[0].eleveId, periodeId: d.periode.id, domaine: 'Langage' };
+      expect(appeler('PUT', '/api/developpement', 'mb-keita', { ...base, niveau: 'expert' }).status).toBe(422);
+      const ok = appeler('PUT', '/api/developpement', 'mb-keita', { ...base, niveau: 'acquis', observation: 'Très à l\'aise' });
+      expect(ok.status).toBe(200);
+      expect(db.developpement.find((x) => x.eleveId === base.eleveId && x.domaine === 'Langage' && x.periodeId === base.periodeId)!.niveau).toBe('acquis');
+    });
+  });
+  describe('orientation et examens', () => {
+    it("refuse un résultat d'examen tant que le dossier n'est pas complet et l'identité vérifiée", () => {
+      const o = appeler('GET', '/api/orientation?espace=lycee', 'mb-keita').body as { candidats: { id: string; dossierComplet: boolean; identiteVerifiee: boolean }[] };
+      const c = o.candidats.find((x) => !x.dossierComplet || !x.identiteVerifiee)!;
+      expect(c).toBeDefined();
+      expect(appeler('PUT', `/api/orientation/candidats/${c.id}`, 'mb-keita', { resultat: 'admis' }).status).toBe(409);
+      expect(appeler('PUT', `/api/orientation/candidats/${c.id}`, 'mb-keita', { dossierComplet: true, identiteVerifiee: true, resultat: 'admis' }).status).toBe(200);
+    });
+
+    it("enregistre l'avis du conseil sur des vœux exprimés seulement", () => {
+      const o = appeler('GET', '/api/orientation?espace=lycee', 'mb-keita').body as { voeux: { eleveId: string; voeux: string[] }[] };
+      const avec = o.voeux.find((v) => v.voeux.length)!;
+      const sans = o.voeux.find((v) => !v.voeux.length)!;
+      expect(appeler('PUT', `/api/orientation/voeux/${avec.eleveId}`, 'mb-keita', { avisConseil: 'Avis favorable' }).status).toBe(200);
+      expect(appeler('PUT', `/api/orientation/voeux/${sans.eleveId}`, 'mb-keita', { avisConseil: 'Avis' }).status).toBe(409);
+    });
+  });
 });

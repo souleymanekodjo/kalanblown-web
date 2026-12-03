@@ -637,3 +637,97 @@ export interface IncidentDto {
   discipline?: { faits: string; mesure: 'convocation' | 'avertissement' | 'blame' | 'exclusion_temporaire' | 'aucune'; suivi: string };
   peutGerer: boolean;
 }
+
+// ---------------------------------------------------------------- Journal de crèche et carnet de développement (SFD § 5.10)
+export interface EvenementJournalDto {
+  id: string;
+  heure: string;
+  type: string;
+  valeur: string;
+  detail?: string;
+  personne?: string;
+}
+
+export interface EnfantJournalDto {
+  eleveId: string;
+  nom: string;
+  prenom: string;
+  statut: 'present' | 'absent' | 'attendu' | 'parti';
+  arrivee?: string;
+  depart?: string;
+  humeur?: string;
+  repas?: string;
+  siesteDepuis?: string;
+  changes: number;
+  evenements: EvenementJournalDto[];
+  motifAbsence?: string;
+  personnesAutorisees: { nom: string; lien: string }[];
+}
+
+export interface JournalDto {
+  date: string;
+  classes: { id: string; nom: string }[];
+  classe: { id: string; nom: string; niveau: string; effectif: number; educatrice: string };
+  attendus: number;
+  presents: number;
+  absents: number;
+  aRecuperer: number;
+  enfants: EnfantJournalDto[];
+  activites: { heure: string; libelle: string; fait: boolean }[];
+  alertes: { eleve: string; titre: string; detail: string }[];
+  departs: { eleve: string; personne: string }[];
+  peutSaisir: boolean;
+}
+
+export interface LigneDeveloppementDto {
+  eleveId: string;
+  nom: string;
+  niveaux: Record<string, { niveau: 'acquis' | 'en_cours' | 'a_renforcer'; observation: string } | undefined>;
+}
+
+export interface DeveloppementClasseDto {
+  classe: { id: string; nom: string; cycle: CycleCode; effectif: number };
+  classes: { id: string; nom: string }[];
+  periode: PeriodeDto;
+  periodes: PeriodeDto[];
+  domaines: string[];
+  lignes: LigneDeveloppementDto[];
+  renseignes: number;
+  attendus: number;
+  peutSaisir: boolean;
+}
+
+export interface DeveloppementEleveDto {
+  eleveId: string;
+  domaines: { domaine: string; niveaux: { periode: string; niveau: 'acquis' | 'en_cours' | 'a_renforcer'; observation: string }[] }[];
+  periodes: PeriodeDto[];
+}
+
+// ---------------------------------------------------------------- Orientation et examens (SFD § 5.11)
+export interface CandidatDto {
+  id: string;
+  eleveId: string;
+  nom: string;
+  classeNom: string;
+  cycle: CycleCode;
+  examen: 'DEF' | 'Bac';
+  dossierComplet: boolean;
+  identiteVerifiee: boolean;
+  resultat?: 'admis' | 'ajourne';
+}
+
+export interface VoeuxDto {
+  eleveId: string;
+  nom: string;
+  classeNom: string;
+  cycle: CycleCode;
+  voeux: string[];
+  repondule?: string;
+  avisConseil?: string;
+}
+
+export interface OrientationDto {
+  candidats: CandidatDto[];
+  voeux: VoeuxDto[];
+  peutGerer: boolean;
+}

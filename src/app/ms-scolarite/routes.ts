@@ -83,6 +83,26 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'journal',
+        data: { titre: 'Journal de la journée' },
+        loadComponent: () => import('./features/journal/journal-creche').then((m) => m.JournalCreche),
+      },
+      {
+        path: 'developpement',
+        data: { titre: 'Développement', cycle: 'creche' },
+        loadComponent: () => import('./features/developpement/grille-developpement').then((m) => m.GrilleDeveloppement),
+      },
+      {
+        path: 'carnet',
+        data: { titre: 'Carnet de suivi', cycle: 'maternelle' },
+        loadComponent: () => import('./features/developpement/grille-developpement').then((m) => m.GrilleDeveloppement),
+      },
+      {
+        path: 'orientation',
+        data: { titre: 'Orientation et examens' },
+        loadComponent: () => import('./features/orientation/orientation-examens').then((m) => m.OrientationExamens),
+      },
+      {
         path: 'incidents',
         data: { titre: 'Incidents' },
         loadComponent: () => import('./features/incidents/liste-incidents').then((m) => m.ListeIncidents),
