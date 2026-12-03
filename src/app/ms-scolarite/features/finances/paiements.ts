@@ -4,6 +4,7 @@ import { Modale } from '@shared/ui/modale';
 import { Bandeau, Statut } from '@shared/ui/petits-composants';
 import { Toasts } from '@shared/ui/toasts';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { messageErreur } from '@shared/utils/erreurs';
 import { formaterDate, formaterMontant } from '@shared/utils/format';
 import { FinancesApi } from '../../data-access/api/finances-api';
@@ -11,17 +12,16 @@ import { FinancesEtat, espaceDeRoute } from '../../data-access/stores/finances-e
 import { Utilisateur } from '../../data-access/stores/utilisateur';
 import { CaisseDto, PaiementLigneDto } from '../../util-modeles/dto';
 import { MODES_PAIEMENT, STATUTS_PAIEMENT } from '../../util-modeles/libelles';
-import { ModaleRecu } from '../../ui/modale-recu';
 
 /** Liste des paiements du mois et caisse du jour (SFD § 5.13). */
 @Component({
   selector: 'kb-finance-paiements',
-  imports: [DataTable, CelluleDef, Statut, Modale, ModaleRecu, FormsModule, Bandeau],
+  imports: [DataTable, CelluleDef, Statut, Modale, FormsModule, Bandeau, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .caisse { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; }
     .caisse .vals { display: flex; gap: 24px; flex-wrap: wrap; } .caisse .vals div { display: flex; flex-direction: column; } .caisse b { font-size: 16px; font-variant-numeric: tabular-nums; }
-    .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }
+    
     .num { font-variant-numeric: tabular-nums; } code { white-space: nowrap; }
   `,
   template: `
@@ -55,13 +55,12 @@ import { ModaleRecu } from '../../ui/modale-recu';
       <ng-template kbCellule="statut" let-p><kb-statut [libelle]="st(p).libelle" [ton]="st(p).ton" /></ng-template>
       <ng-template kbCellule="action" let-p>
         <span class="cluster" style="flex-wrap:nowrap">
-        @if (p.statut === 'valide' || p.statut === 'annule') { <button type="button" class="btn sm" (click)="recu.set(p.id)">Reçu</button> }
+        @if (p.statut === 'valide' || p.statut === 'annule') { <a class="btn sm" [routerLink]="['/', espace(), 'finances', 'recus', p.id]">Reçu</a> }
         @if (p.statut === 'valide' && peutAnnuler()) { <button type="button" class="btn sm" (click)="annulation.set(p); motif.set(''); erreur.set(null)">Annuler</button> }
         </span>
       </ng-template>
     </kb-data-table>
 
-    @if (recu(); as id) { <kb-modale-recu [paiementId]="id" (fermer)="recu.set(null)" /> }
 
     @if (annulation(); as p) {
       <kb-modale [titre]="'Annuler le paiement ' + p.reference" (fermer)="annulation.set(null)">
@@ -95,7 +94,6 @@ export class FinancePaiements {
   readonly espace = espaceDeRoute();
   readonly liste = signal<PaiementLigneDto[]>([]);
   readonly caisse = signal<CaisseDto | null>(null);
-  readonly recu = signal<string | null>(null);
   readonly annulation = signal<PaiementLigneDto | null>(null);
   readonly modaleCaisse = signal<'ouvrir' | 'cloturer' | null>(null);
   readonly motif = signal('');

@@ -32,7 +32,7 @@ const MENTIONS_CHOIX: Mention[] = ['tableau_honneur', 'encouragements', 'felicit
     .bloc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; } .bloc div { border: 1px solid var(--kb-bord-fort); padding: 8px; text-align: center; } .bloc b { display: block; font-size: 15px; }
     .sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center; margin-top: 18px; min-height: 80px; }
     .mentions { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0; } .case { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--kb-texte); margin-right: 5px; vertical-align: -1px; } .case.x { background: var(--kb-texte); }
-    .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; } textarea.inp { min-height: 90px; }
+    textarea.inp { min-height: 90px; }
     .cir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
     @media print { .a4 { border: 0; box-shadow: none; padding: 0; } }
   `,

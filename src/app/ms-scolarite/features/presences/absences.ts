@@ -22,7 +22,7 @@ const MOTIFS: MotifAbsence[] = ['Maladie', 'Rendez-vous médical', 'Transport', 
   selector: 'kb-absences',
   imports: [DataTable, CelluleDef, PageHeader, Statut, RouterLink, Modale, FormsModule, Bandeau],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `.ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }`,
+  styles: ``,
   template: `
     <kb-page-header [titre]="titre()" [sousTitre]="lignes().length + ' à traiter'">
       <a class="btn" [routerLink]="['/', espace(), 'presences']">Retour aux présences</a>

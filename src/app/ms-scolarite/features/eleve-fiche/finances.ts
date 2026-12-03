@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { imprimer } from '@shared/export/export';
 import { Modale } from '@shared/ui/modale';
 import { Bandeau, EtatVide, Kpi, Progress, Statut } from '@shared/ui/petits-composants';
@@ -8,19 +9,18 @@ import { messageErreur } from '@shared/utils/erreurs';
 import { formaterDate, formaterMontant } from '@shared/utils/format';
 import { FinancesApi } from '../../data-access/api/finances-api';
 import { FicheEleve } from '../../data-access/stores/fiche-eleve';
+import { espaceDeRoute } from '../../data-access/stores/finances-etat';
 import { EcheancierEleveDto, LigneEcheancierDto } from '../../util-modeles/dto';
 import { MODES_PAIEMENT, STATUTS_LIGNE, STATUTS_PAIEMENT } from '../../util-modeles/libelles';
-import { ModalePaiement } from '../../ui/modale-paiement';
-import { ModaleRecu } from '../../ui/modale-recu';
 
 /** Onglet « Finances » de la fiche élève : échéancier, historique des paiements, encaissement, remise (SFD § 5.13). */
 @Component({
   selector: 'kb-fiche-finances',
-  imports: [Kpi, Statut, Progress, EtatVide, Bandeau, Modale, FormsModule, ModalePaiement, ModaleRecu],
+  imports: [Kpi, Statut, Progress, EtatVide, Bandeau, Modale, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-    .num { font-variant-numeric: tabular-nums; text-align: right; } .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }
+    .num { font-variant-numeric: tabular-nums; text-align: right; } 
     .remise { color: var(--kb-succes); font-size: 12px; display: block; }
   `,
   template: `
@@ -38,7 +38,7 @@ import { ModaleRecu } from '../../ui/modale-recu';
             <h2 class="h" style="margin:0">Échéancier 2026-2027</h2>
             <span class="cluster">
               <button type="button" class="btn" (click)="imprimer()">Imprimer l'échéancier</button>
-              @if (d.peutEncaisser && d.reste > 0) { <button type="button" class="btn p" (click)="paiement.set(true)">Enregistrer un paiement</button> }
+              @if (d.peutEncaisser && d.reste > 0) { <a class="btn p" [routerLink]="['/', espace(), 'finances', 'encaisser']" [queryParams]="{ eleveId: d.eleveId }">Enregistrer un paiement</a> }
             </span>
           </div>
           <div style="overflow-x:auto">
@@ -70,7 +70,7 @@ import { ModaleRecu } from '../../ui/modale-recu';
                     <td>{{ date(p.dateHeure) }}</td><td><code>{{ p.reference }}</code></td><td>{{ p.motif }}</td><td>{{ modes[p.mode] }}</td><td>{{ p.encaissePar }}</td>
                     <td class="num"><strong>{{ montant(p.montant, false) }}</strong></td>
                     <td><kb-statut [libelle]="stp[p.statut].libelle" [ton]="stp[p.statut].ton" /></td>
-                    <td>@if (p.statut === 'valide' || p.statut === 'annule') { <button type="button" class="btn sm" (click)="recu.set(p.id)">PDF</button> }</td>
+                    <td>@if (p.statut === 'valide' || p.statut === 'annule') { <a class="btn sm" [routerLink]="['/', espace(), 'finances', 'recus', p.id]">PDF</a> }</td>
                   </tr>
                 } @empty { <tr><td colspan="8"><span class="k">Aucun paiement enregistré.</span></td></tr> }
               </tbody>
@@ -78,8 +78,6 @@ import { ModaleRecu } from '../../ui/modale-recu';
           </div>
         </section>
       </div>
-      @if (paiement()) { <kb-modale-paiement [eleveId]="d.eleveId" (fermer)="paiement.set(false)" (termine)="version.update(v => v + 1)" (recu)="recu.set($event.id); paiement.set(false)" /> }
-      @if (recu(); as id) { <kb-modale-recu [paiementId]="id" (fermer)="recu.set(null)" /> }
       @if (remise(); as l) {
         <kb-modale [titre]="'Remise · ' + l.libelle" (fermer)="remise.set(null)">
           <p class="k">Reste dû sur cette échéance : {{ montant(l.reste) }}. La remise est tracée dans le journal d'audit.</p>
@@ -98,10 +96,9 @@ export class OngletFinances {
   private readonly api = inject(FinancesApi);
   private readonly fiche = inject(FicheEleve);
   private readonly toasts = inject(Toasts);
+  readonly espace = espaceDeRoute();
   readonly d = signal<EcheancierEleveDto | null>(null);
   readonly erreurChargement = signal<string | null>(null);
-  readonly paiement = signal(false);
-  readonly recu = signal<string | null>(null);
   readonly remise = signal<LigneEcheancierDto | null>(null);
   readonly montantRemise = signal<number | null>(null);
   readonly motif = signal('');

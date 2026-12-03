@@ -10,13 +10,11 @@ import { FinancesEtat, espaceDeRoute } from '../../data-access/stores/finances-e
 import { Utilisateur } from '../../data-access/stores/utilisateur';
 import { libelleCycle } from '../../util-modeles/cycles';
 import { ImpayeDto, PaiementLigneDto } from '../../util-modeles/dto';
-import { ModalePaiement } from '../../ui/modale-paiement';
-import { ModaleRecu } from '../../ui/modale-recu';
 
 /** Échéances échues et impayés par élève, avec relance SMS et encaissement direct (SFD § 5.13). */
 @Component({
   selector: 'kb-finance-echeances',
-  imports: [DataTable, CelluleDef, CyclePastille, RouterLink, ModalePaiement, ModaleRecu, Bandeau],
+  imports: [DataTable, CelluleDef, CyclePastille, RouterLink, Bandeau],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `.num { font-variant-numeric: tabular-nums; } .retard { color: var(--kb-danger); font-weight: 600; }`,
   template: `
@@ -32,13 +30,11 @@ import { ModaleRecu } from '../../ui/modale-recu';
         @if (peutGerer()) {
           <span class="cluster" style="flex-wrap:nowrap">
             <button type="button" class="btn sm" (click)="relancer(i)">Relancer</button>
-            <button type="button" class="btn sm p" (click)="encaisser.set(i.eleveId)">Encaisser</button>
+            <a class="btn sm p" [routerLink]="['/', espace(), 'finances', 'encaisser']" [queryParams]="{ eleveId: i.eleveId }">Encaisser</a>
           </span>
         }
       </ng-template>
     </kb-data-table>
-    @if (encaisser(); as id) { <kb-modale-paiement [eleveId]="id" (fermer)="encaisser.set(null)" (termine)="etat.modifie()" (recu)="recu.set($event.id); encaisser.set(null)" /> }
-    @if (recu(); as id) { <kb-modale-recu [paiementId]="id" (fermer)="recu.set(null)" /> }
   `,
 })
 export class FinanceEcheances {
@@ -48,8 +44,6 @@ export class FinanceEcheances {
   private readonly utilisateur = inject(Utilisateur);
   readonly espace = espaceDeRoute();
   readonly liste = signal<ImpayeDto[]>([]);
-  readonly encaisser = signal<string | null>(null);
-  readonly recu = signal<string | null>(null);
   readonly erreur = signal<string | null>(null);
   readonly montant = formaterMontant;
   readonly date = formaterDate;

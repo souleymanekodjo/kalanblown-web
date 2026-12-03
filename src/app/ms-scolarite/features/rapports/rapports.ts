@@ -23,9 +23,9 @@ const ONGLETS: { id: Onglet; libelle: string }[] = [
   imports: [RouterLink, Bandeau, CyclePastille, EtatVide, Kpi, PageHeader, Progress],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    .onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--kb-separateur); margin-bottom: 4px; }
-    .onglets button { padding: 10px 14px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--kb-texte-2); font: inherit; font-weight: 500; cursor: pointer; }
-    .onglets button.on { color: var(--kb-primaire); border-color: var(--kb-primaire); font-weight: 600; }
+
+
+
     .num { font-variant-numeric: tabular-nums; text-align: right; }
     .barre { display: grid; grid-template-columns: minmax(0, 260px) 1fr 70px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--kb-separateur); }
     .barre:last-child { border-bottom: 0; }
@@ -46,9 +46,9 @@ const ONGLETS: { id: Onglet; libelle: string }[] = [
     </kb-page-header>
     <div class="page">
       @if (erreur()) { <kb-bandeau ton="danger">{{ erreur() }}</kb-bandeau> }
-      <nav class="onglets" aria-label="Rapports">
+      <nav class="tabs" aria-label="Rapports">
         @for (o of onglets; track o.id) {
-          <button type="button" [class.on]="onglet() === o.id" [attr.aria-current]="onglet() === o.id ? 'page' : null" (click)="onglet.set(o.id)">{{ o.libelle }}</button>
+          <button type="button" [class.actif]="onglet() === o.id" [attr.aria-current]="onglet() === o.id ? 'page' : null" (click)="onglet.set(o.id)">{{ o.libelle }}</button>
         }
       </nav>
 

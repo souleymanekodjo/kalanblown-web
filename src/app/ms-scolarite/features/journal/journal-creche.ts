@@ -38,7 +38,7 @@ const ICONES: Record<string, string> = { arrivee: 'Arrivée', depart: 'Départ',
     .chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--kb-bord-fort); background: var(--kb-surface); color: var(--kb-texte); font: inherit; font-size: 13px; cursor: pointer; }
     .chip:hover { border-color: var(--kb-primaire); } .chip.on { background: var(--kb-primaire); border-color: var(--kb-primaire); color: var(--kb-blanc); }
     .tl { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--kb-texte-2); }
-    .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }
+    
     .barre { display: flex; gap: 8px; align-items: center; } .barre select.inp { width: auto; min-width: 200px; }
     .li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--kb-separateur); font-size: 13.5px; } .li:last-child { border-bottom: 0; }
   `,

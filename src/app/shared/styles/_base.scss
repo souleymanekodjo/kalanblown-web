@@ -154,7 +154,7 @@ textarea {
 
 // ---------- Page ----------
 .ph {
-  padding: 22px 32px 0;
+  padding: 22px var(--kb-gouttiere) 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -172,7 +172,7 @@ textarea {
   margin-top: 4px;
 }
 .page {
-  padding: 20px 32px 32px;
+  padding: 20px var(--kb-gouttiere) 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -608,7 +608,7 @@ textarea.inp {
 .tabs {
   display: flex;
   gap: 4px;
-  padding: 0 32px;
+  padding: 0 var(--kb-gouttiere);
   margin-top: 16px;
   border-bottom: 1px solid var(--kb-bord);
   overflow-x: auto;
@@ -764,4 +764,165 @@ table.tbl {
 // Voile des boîtes de dialogue CDK
 .kb-voile {
   background: var(--kb-voile);
+}
+
+// ---------- Formulaires partagés (pages et fenêtres) ----------
+.ch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 12px;
+  min-width: 0;
+  .inp {
+    font-weight: 400;
+  }
+}
+textarea.inp {
+  line-height: 1.45;
+}
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+    font-size: 13px;
+  }
+}
+.res {
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid var(--kb-bord);
+  border-radius: 10px;
+  margin: -6px 0 12px;
+  button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background: var(--kb-primaire-doux);
+    }
+  }
+}
+.deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+dl.def {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0 0 14px;
+  dt {
+    color: var(--kb-texte-3);
+    font-size: 13px;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ---------- Pages de formulaire (remplacent les fenêtres chargées) ----------
+.page.etroite {
+  width: 100%;
+  max-width: calc(820px + 2 * var(--kb-gouttiere));
+}
+.actions-form {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 12px 0;
+  background: var(--kb-fond);
+  border-top: 1px solid var(--kb-bord);
+}
+
+// ---------- Adaptation aux petits écrans ----------
+.card,
+.grid-main > *,
+.grid-2 > *,
+.grid-3 > *,
+.grid-4 > *,
+.grid-5 > * {
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .card:has(> table, > .card-b > table) {
+    overflow-x: auto;
+  }
+}
+@media (max-width: 720px) {
+  .deux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .kpi {
+    padding: 12px 14px;
+    .v {
+      font-size: 20px;
+      overflow-wrap: anywhere;
+    }
+  }
+  .ph h1 {
+    font-size: 20px;
+  }
+  .between {
+    flex-wrap: wrap;
+  }
+  .tabs {
+    margin-top: 12px;
+  }
+  // Évite le zoom automatique des navigateurs mobiles à la saisie.
+  .inp {
+    font-size: 16px;
+  }
+  dl.def {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    dd {
+      margin-bottom: 8px;
+    }
+  }
+  .actions-form .btn {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 420px) {
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.page > .tabs,
+.page > * > .tabs {
+  padding: 0;
+  margin-top: 0;
+}
+.tabs {
+  flex: none;
+  scrollbar-width: thin;
 }

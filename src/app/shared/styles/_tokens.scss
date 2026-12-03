@@ -45,7 +45,13 @@
 
   --kb-rayon: 8px;
   --kb-rayon-carte: 12px;
+  --kb-gouttiere: 32px;
   --kb-h-bouton: 40px;
   --kb-h-ligne: 54px;
   --kb-police: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (max-width: 860px) {
+  :root {
+    --kb-gouttiere: 14px;
+  }
 }

@@ -24,7 +24,7 @@ const SAISIE = { brouillon: { libelle: 'En cours', ton: 'alerte' }, validee: { l
     .frise span { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--kb-bord-fort); font-size: 13px; color: var(--kb-texte-3); }
     .frise .fait { background: var(--kb-succes-doux); color: var(--kb-succes); border-color: transparent; }
     .frise .cur { background: var(--kb-primaire); color: var(--kb-blanc); border-color: transparent; font-weight: 600; }
-    .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }
+    
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: center; } .stats b { display: block; font-size: 20px; } .stats span { font-size: 12px; color: var(--kb-texte-3); }
   `,
   template: `

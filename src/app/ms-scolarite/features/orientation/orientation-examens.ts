@@ -18,7 +18,7 @@ import { CandidatDto, OrientationDto, VoeuxDto } from '../../util-modeles/dto';
   selector: 'kb-orientation-examens',
   imports: [DataTable, CelluleDef, PageHeader, Kpi, Statut, Bandeau, Modale, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `.ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; } .oui { display: inline-flex; gap: 6px; align-items: center; }`,
+  styles: `.oui { display: inline-flex; gap: 6px; align-items: center; }`,
   template: `
     <kb-page-header titre="Orientation et examens" sousTitre="Candidats au DEF et au baccalauréat, vœux d'orientation et avis du conseil" />
     <nav class="tabs" aria-label="Rubriques">

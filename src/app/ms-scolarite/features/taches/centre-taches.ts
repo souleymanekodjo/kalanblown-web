@@ -34,7 +34,7 @@ const ACTIONS: Record<string, string> = {
   selector: 'kb-centre-taches',
   imports: [DataTable, CelluleDef, PageHeader, Statut, RouterLink, Modale, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `.ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }`,
+  styles: ``,
   template: `
     <kb-page-header titre="À traiter" [sousTitre]="ouvertes().length + ' tâche' + (ouvertes().length > 1 ? 's' : '') + ' ouverte' + (ouvertes().length > 1 ? 's' : '') + ' · ' + urgentes() + ' urgente' + (urgentes() > 1 ? 's' : '') + ' · cochez une tâche une fois faite'">
       <button type="button" class="btn" [attr.aria-pressed]="historique()" (click)="historique.set(!historique())">{{ historique() ? 'Tâches ouvertes' : 'Historique' }}</button>

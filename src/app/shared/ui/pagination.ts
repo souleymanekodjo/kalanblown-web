@@ -79,6 +79,17 @@ export function pagesAffichees(courante: number, total: number): (number | '…'
       align-items: center;
       gap: 6px;
     }
+    @media (max-width: 720px) {
+      :host {
+        padding: 10px;
+        justify-content: center;
+      }
+      .nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0;
+      }
+    }
   `,
   template: `
     <span aria-live="polite"

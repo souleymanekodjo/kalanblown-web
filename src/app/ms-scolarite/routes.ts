@@ -13,6 +13,18 @@ export const routes: Routes = [
     canActivate: [espaceAutorise],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
+      // Pages de saisie et de détail (hors des cadres à onglets) : déclarées avant les routes génériques.
+      { path: 'eleves/:id/modifier', data: { titre: 'Modifier la fiche' }, loadComponent: () => import('./features/eleve-fiche/modifier-fiche').then((m) => m.ModifierFiche) },
+      { path: 'eleves/:id/certificat', data: { titre: 'Certificat de scolarité' }, loadComponent: () => import('./features/eleve-fiche/certificat').then((m) => m.Certificat) },
+      { path: 'finances/encaisser', data: { titre: 'Enregistrer un paiement' }, loadComponent: () => import('./features/paiement/nouveau-paiement').then((m) => m.NouveauPaiement) },
+      { path: 'finances/recus/:id', data: { titre: 'Reçu de paiement' }, loadComponent: () => import('./features/paiement/recu').then((m) => m.RecuPaiement) },
+      { path: 'communication/annonces/nouvelle', data: { titre: 'Nouvelle annonce' }, loadComponent: () => import('./features/communication/nouvelle-annonce').then((m) => m.NouvelleAnnonce) },
+      { path: 'calendrier/evenements/nouveau', data: { titre: 'Nouvel événement' }, loadComponent: () => import('./features/calendrier/formulaire-evenement').then((m) => m.FormulaireEvenement) },
+      { path: 'calendrier/evenements/:id', data: { titre: 'Modifier un événement' }, loadComponent: () => import('./features/calendrier/formulaire-evenement').then((m) => m.FormulaireEvenement) },
+      { path: 'equipe/membres/nouveau', data: { titre: 'Nouveau membre' }, loadComponent: () => import('./features/equipe/nouveau-membre').then((m) => m.NouveauMembre) },
+      { path: 'equipe/membres/:id/droits', data: { titre: 'Droits du membre' }, loadComponent: () => import('./features/equipe/droits-membre').then((m) => m.DroitsMembre) },
+      { path: 'incidents/declarer', data: { titre: 'Déclarer un incident' }, loadComponent: () => import('./features/incidents/declarer-incident').then((m) => m.DeclarerIncident) },
+      { path: 'incidents/:id', data: { titre: 'Incident' }, loadComponent: () => import('./features/incidents/detail-incident').then((m) => m.DetailIncident) },
       {
         path: 'eleves',
         data: { titre: 'Élèves et familles' },

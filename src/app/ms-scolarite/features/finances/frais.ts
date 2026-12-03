@@ -19,7 +19,7 @@ import { TypeFrais } from '../../util-modeles/modeles';
   selector: 'kb-finance-frais',
   imports: [DataTable, CelluleDef, CyclePastille, Modale, FormsModule, Bandeau],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `.ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; } .num { font-variant-numeric: tabular-nums; }`,
+  styles: `.num { font-variant-numeric: tabular-nums; }`,
   template: `
     <kb-data-table [lignes]="liste()" [colonnes]="colonnes" [cle]="cle" legende="Grille des frais" placeholder="Libellé, niveau" [texteRecherche]="texte" exportNom="grille-frais" [etatCle]="'frais-' + espace()" videTitre="Aucun frais">
       <ng-template kbCellule="cycle" let-f><kb-cycle [code]="f.cycle" [libelle]="cyc(f.cycle)" /></ng-template>

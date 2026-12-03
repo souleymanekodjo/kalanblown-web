@@ -17,7 +17,7 @@ import { FonctionDto } from '../../util-modeles/dto';
     .mat { overflow-x: auto; } table { border-collapse: collapse; min-width: 100%; } th, td { padding: 8px 10px; border-bottom: 1px solid var(--kb-separateur); text-align: left; font-size: 13px; white-space: nowrap; }
     th { font-size: 12px; color: var(--kb-texte-3); } th.f { text-align: center; } td.c { text-align: center; }
     select { font: inherit; font-size: 12.5px; border: 1px solid var(--kb-bord); border-radius: 8px; padding: 3px 4px; background: var(--kb-surface); color: var(--kb-texte); }
-    .gerer { font-weight: 600; } .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }
+    .gerer { font-weight: 600; } 
     .tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   `,
   template: `

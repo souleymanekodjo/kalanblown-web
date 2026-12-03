@@ -247,6 +247,34 @@ interface EtatSauvegarde {
       font-size: 15px;
       margin-bottom: 4px;
     }
+    @media (max-width: 720px) {
+      .tool {
+        padding: 10px;
+      }
+      .rech {
+        width: 100%;
+      }
+      .pastilles {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-width: 100%;
+        padding-bottom: 2px;
+      }
+      select.filtre {
+        flex: 1 1 140px;
+        min-width: 0;
+      }
+      .droite {
+        width: 100%;
+        margin-left: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      th,
+      td {
+        padding: 0 10px;
+      }
+    }
     .menu {
       min-width: 180px;
       padding: 6px;

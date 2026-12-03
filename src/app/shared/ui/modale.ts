@@ -14,6 +14,13 @@ import { Icone } from './icone';
     h2 { font-size: 17px; margin: 0; }
     .corps { padding: 18px 20px; overflow: auto; }
     footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--kb-separateur); }
+    footer:empty { display: none; }
+    footer { flex-wrap: wrap; }
+    @media (max-width: 600px) {
+      .voile { padding: 0; align-items: flex-end; overflow: hidden; }
+      .fenetre { width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; }
+      footer ::ng-deep .btn { flex: 1 1 auto; }
+    }
     .x { width: 34px; height: 34px; border: 0; background: none; border-radius: 8px; cursor: pointer; color: var(--kb-texte-3); display: inline-flex; align-items: center; justify-content: center; &:hover { background: var(--kb-survol-ligne); } }
   `,
   host: { '(document:keydown.escape)': 'fermer.emit()' },

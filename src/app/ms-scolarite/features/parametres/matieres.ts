@@ -19,7 +19,7 @@ import { LigneMatiereParamDto, MatieresParamDto } from '../../util-modeles/dto';
     .niv button[aria-pressed='true'] { background: var(--kb-primaire); border-color: var(--kb-primaire); color: var(--kb-blanc); }
     .coef { display: inline-flex; align-items: center; gap: 8px; } .coef button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--kb-bord-fort); background: var(--kb-surface); color: var(--kb-texte); cursor: pointer; }
     .coef button:disabled { opacity: .4; cursor: not-allowed; }
-    .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; }
+    
     .heures { width: 64px; text-align: right; }
   `,
   template: `

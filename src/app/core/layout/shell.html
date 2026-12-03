@@ -107,7 +107,7 @@
       @if (aDemo) {
         <button type="button" class="ib demo" aria-label="Panneau de démonstration" title="Démonstration : date simulée, messages envoyés, données" (click)="$event.stopPropagation(); ouvrirDemo()"><kb-icone nom="info" [taille]="18" /></button>
       }
-      <button type="button" class="ib" aria-label="Aide" (click)="aide()"><kb-icone nom="aide" [taille]="18" /></button>
+      <button type="button" class="ib aide" aria-label="Aide" (click)="aide()"><kb-icone nom="aide" [taille]="18" /></button>
 
       <div class="popover-ancre">
         <button type="button" class="ib popover" aria-haspopup="dialog" [attr.aria-expanded]="panneauNotifs()" [attr.aria-label]="'Notifications, ' + nonLues() + ' non lues'" (click)="basculerNotifs($event)">

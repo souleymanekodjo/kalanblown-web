@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Modale } from '@shared/ui/modale';
 import { Bandeau, CyclePastille, EtatVide, PageHeader, Statut } from '@shared/ui/petits-composants';
 import { Toasts } from '@shared/ui/toasts';
@@ -12,7 +12,6 @@ import { Referentiel } from '../../data-access/stores/referentiel';
 import { CYCLES, CycleCode, libelleCycle } from '../../util-modeles/cycles';
 import { CalendrierDto, EvenementDto } from '../../util-modeles/dto';
 import { TYPES_EVENEMENT } from '../../util-modeles/libelles';
-import { TypeEvenement } from '../../util-modeles/modeles';
 
 type Vue = 'mois' | 'semaine' | 'liste';
 const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
@@ -20,7 +19,7 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
 /** Calendrier de l'année scolaire : vues mois, semaine et liste, filtre par cycle, événements visibles des familles (SFD § 5.15). */
 @Component({
   selector: 'kb-calendrier',
-  imports: [PageHeader, FormsModule, Modale, Bandeau, EtatVide, Statut, CyclePastille, NgTemplateOutlet],
+  imports: [PageHeader, RouterLink, Modale, Bandeau, EtatVide, Statut, CyclePastille, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -38,8 +37,6 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
     .sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .sem .jour { border: 1px solid var(--kb-bord); border-radius: 12px; min-height: 200px; }
     .liste h3 { margin: 16px 0 6px; font-size: 14px; } .li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--kb-separateur); cursor: pointer; } .li .d { width: 130px; color: var(--kb-texte-3); font-size: 13px; }
     .cote { display: flex; flex-direction: column; gap: 16px; } .venir { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--kb-separateur); font-size: 13px; cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; font-family: inherit; color: var(--kb-texte); } .venir b { width: 78px; flex-shrink: 0; font-weight: 600; }
-    .ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; } select.inp { width: auto; }
-    .cases { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; } .cases label { font-weight: 400; font-size: 13px; }
     dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0 0 12px; } dt { color: var(--kb-texte-3); font-size: 13px; } dd { margin: 0; }
     @media (max-width: 1000px) { .grid-main { grid-template-columns: 1fr; } .sem { grid-template-columns: 1fr; } }
   `,
@@ -48,7 +45,7 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
       <span class="seg" role="group" aria-label="Affichage">
         @for (v of vues; track v.code) { <button type="button" [class.on]="vue() === v.code" (click)="vue.set(v.code)">{{ v.libelle }}</button> }
       </span>
-      @if (d()?.cyclesGerables?.length) { <button type="button" class="btn p" (click)="ouvrirCreation()">Ajouter un événement</button> }
+      @if (d()?.cyclesGerables?.length) { <a class="btn p" routerLink="evenements/nouveau">Ajouter un événement</a> }
     </kb-page-header>
     <div class="page">
       @if (erreur()) { <kb-bandeau ton="danger">{{ erreur() }}</kb-bandeau> }
@@ -137,31 +134,10 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
         <div kbPied>
           @if (e.peutGerer) {
             <button type="button" class="btn" (click)="supprimer(e)">Supprimer</button>
-            <button type="button" class="btn" (click)="ouvrirEdition(e)">Modifier</button>
+            <a class="btn" [routerLink]="['evenements', e.id]">Modifier</a>
           }
           <button type="button" class="btn p" (click)="detail.set(null)">Fermer</button>
         </div>
-      </kb-modale>
-    }
-
-    @if (formulaire(); as f) {
-      <kb-modale [titre]="f.id ? 'Modifier l\\'événement' : 'Ajouter un événement'" largeur="600px" (fermer)="formulaire.set(null)">
-        <label class="ch">Titre<input class="inp" name="titre" [ngModel]="f.titre" (ngModelChange)="maj({ titre: $event })" /></label>
-        <label class="ch">Type
-          <select class="inp" name="type" [ngModel]="f.type" (ngModelChange)="maj({ type: $event })">@for (t of listeTypes; track t) { <option [value]="t">{{ types[t].libelle }}</option> }</select>
-        </label>
-        <label><input type="checkbox" name="journee" [ngModel]="f.journee" (ngModelChange)="changerJournee($event)" /> Toute la journée</label>
-        <label class="ch" style="margin-top:10px">Début<input class="inp" [type]="f.journee ? 'date' : 'datetime-local'" name="debut" [ngModel]="f.debut" (ngModelChange)="maj({ debut: $event })" /></label>
-        <label class="ch">Fin (facultatif)<input class="inp" [type]="f.journee ? 'date' : 'datetime-local'" name="fin" [ngModel]="f.fin ?? ''" (ngModelChange)="maj({ fin: $event || undefined })" /></label>
-        <div class="ch">Cycles concernés
-          <span class="cases">@for (c of cyclesFormulaire(); track c.code) { <label><input type="checkbox" [checked]="f.cycles.includes(c.code)" (change)="basculerCycle(c.code)" /> {{ c.libelle }}</label> }</span>
-        </div>
-        <label><input type="checkbox" name="familles" [ngModel]="f.visibleFamilles" (ngModelChange)="maj({ visibleFamilles: $event })" /> Visible des familles</label>
-        <label class="ch" style="margin-top:10px">Rappel aux familles
-          <select class="inp" name="rappel" [ngModel]="f.rappel" (ngModelChange)="maj({ rappel: $event })"><option value="aucun">Aucun</option><option value="j-1">La veille</option><option value="j-2">2 jours avant</option><option value="j-7">7 jours avant</option></select>
-        </label>
-        @if (erreurForm()) { <kb-bandeau ton="danger">{{ erreurForm() }}</kb-bandeau> }
-        <div kbPied><button type="button" class="btn" (click)="formulaire.set(null)">Annuler</button><button type="button" class="btn p" (click)="enregistrer()">Enregistrer</button></div>
       </kb-modale>
     }
   `,
@@ -176,16 +152,13 @@ export class Calendrier {
   readonly pivot = signal('');
   readonly filtre = signal<Set<CycleCode>>(new Set());
   readonly detail = signal<EvenementDto | null>(null);
-  readonly formulaire = signal<(Omit<EvenementDto, 'id' | 'classes' | 'auto' | 'peutGerer'> & { id?: string }) | null>(null);
   readonly erreur = signal<string | null>(null);
-  readonly erreurForm = signal<string | null>(null);
   readonly message = signal<string | null>(null);
   readonly auj = this.ref.aujourdhui;
   readonly jours = JOURS;
   readonly types = TYPES_EVENEMENT;
   readonly cycles = CYCLES;
   readonly cyc = libelleCycle;
-  readonly listeTypes = Object.keys(TYPES_EVENEMENT) as TypeEvenement[];
   readonly rappels: Record<string, string> = { aucun: 'Aucun', 'j-1': 'La veille', 'j-2': '2 jours avant', 'j-7': '7 jours avant' };
   readonly vues: { code: Vue; libelle: string }[] = [{ code: 'mois', libelle: 'Mois' }, { code: 'semaine', libelle: 'Semaine' }, { code: 'liste', libelle: 'Liste' }];
 
@@ -232,7 +205,6 @@ export class Calendrier {
   });
   readonly aVenir = computed(() => this.evenements().filter((e) => (e.fin ?? e.debut).slice(0, 10) >= this.auj() && e.type !== 'vacances').slice(0, 6));
   readonly prochainFamille = computed(() => this.evenements().find((e) => e.visibleFamilles && e.debut.slice(0, 10) >= this.auj()) ?? null);
-  readonly cyclesFormulaire = computed(() => this.cycles.filter((c) => this.d()?.cyclesGerables.includes(c.code)));
 
   constructor() {
     effect(() => {
@@ -292,40 +264,6 @@ export class Calendrier {
     return `${f(e.debut.slice(0, 10))}${h}${fin}`;
   }
 
-  // ---- Édition
-  ouvrirCreation(): void {
-    this.erreurForm.set(null);
-    const g = this.d()?.cyclesGerables ?? [];
-    this.formulaire.set({ titre: '', type: 'reunion', debut: this.auj(), journee: true, cycles: g.length === 1 ? [...g] : [], visibleFamilles: true, rappel: 'j-1' });
-  }
-  ouvrirEdition(e: EvenementDto): void {
-    this.erreurForm.set(null);
-    this.detail.set(null);
-    this.formulaire.set({ id: e.id, titre: e.titre, type: e.type, debut: e.journee ? e.debut.slice(0, 10) : e.debut, fin: e.fin, journee: e.journee, cycles: [...e.cycles], visibleFamilles: e.visibleFamilles, rappel: e.rappel });
-  }
-  maj(patch: Partial<NonNullable<ReturnType<typeof this.formulaire>>>): void {
-    this.formulaire.update((f) => (f ? { ...f, ...patch } : f));
-  }
-  changerJournee(j: boolean): void {
-    this.formulaire.update((f) => (f ? { ...f, journee: j, debut: j ? f.debut.slice(0, 10) : `${f.debut.slice(0, 10)}T08:00`, fin: undefined } : f));
-  }
-  basculerCycle(c: CycleCode): void {
-    this.formulaire.update((f) => (f ? { ...f, cycles: f.cycles.includes(c) ? f.cycles.filter((x) => x !== c) : [...f.cycles, c] } : f));
-  }
-  enregistrer(): void {
-    const f = this.formulaire();
-    if (!f) return;
-    const { id, ...corps } = f;
-    const obs = id ? this.api.modifier(id, corps) : this.api.creer(corps);
-    obs.subscribe({
-      next: () => {
-        this.formulaire.set(null);
-        this.toasts.succes(id ? 'Événement modifié' : 'Événement ajouté');
-        this.api.charger(this.espace()).subscribe((x) => this.d.set(x));
-      },
-      error: (e) => this.erreurForm.set(messageErreur(e)),
-    });
-  }
   supprimer(e: EvenementDto): void {
     this.api.supprimer(e.id).subscribe({
       next: () => {

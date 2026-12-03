@@ -82,7 +82,7 @@ import { STATUTS_CLASSE } from '../../util-modeles/libelles';
       </kb-modale>
     }
   `,
-  styles: `.ch { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; margin-bottom: 12px; } .ch .inp { width: 100%; box-sizing: border-box; font-weight: 400; } .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }`,
+  styles: `.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }`,
 })
 export class ListeClasses {
   private readonly api = inject(ElevesApi);
