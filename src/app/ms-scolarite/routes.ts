@@ -43,6 +43,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'a-traiter',
+        data: { titre: 'À traiter' },
+        loadComponent: () => import('./features/taches/centre-taches').then((m) => m.CentreTaches),
+      },
+      {
         path: 'presences',
         data: { titre: 'Présences' },
         children: [
