@@ -58,6 +58,8 @@ export interface Niveau {
   examen?: 'DEF' | 'Bac';
   /** Âge minimal au 31/12 (RG-ADM-01). */
   ageMin?: number;
+  /** Un niveau désactivé masque ses modules sans supprimer de données ; actif par défaut. */
+  actif?: boolean;
 }
 
 export interface Salle {

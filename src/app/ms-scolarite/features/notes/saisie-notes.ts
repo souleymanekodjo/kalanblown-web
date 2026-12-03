@@ -24,7 +24,7 @@ const STATUTS = { brouillon: { libelle: 'Brouillon', ton: 'alerte' }, validee: {
     .tbl input.app { width: 100%; min-width: 160px; text-align: left; }
     .tbl td.abs { text-align: center; }
     .sel { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .sel select { min-width: 190px; }
+    .sel select.inp { width: auto; min-width: 190px; }
     .mf { font-weight: 700; font-variant-numeric: tabular-nums; }
     .bloque { color: var(--kb-danger); }
   `,

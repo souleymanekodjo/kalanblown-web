@@ -5,6 +5,8 @@ import { ROUTES_NOTES } from './notes';
 import { ROUTES_AUTH } from './auth';
 import { ROUTES_DASHBOARD } from './dashboard';
 import { ROUTES_DEMO } from './demo';
+import { ROUTES_EDT } from './edt';
+import { ROUTES_PARAMETRES } from './parametres';
 import { ROUTES_ELEVES } from './eleves';
 import { ROUTES_NOTIFICATIONS } from './notifications';
 import { ROUTES_PRESENCES } from './presences';
@@ -26,4 +28,6 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_DASHBOARD);
   enregistrer(ROUTES_NOTES);
   enregistrer(ROUTES_BULLETINS);
+  enregistrer(ROUTES_PARAMETRES);
+  enregistrer(ROUTES_EDT);
 }

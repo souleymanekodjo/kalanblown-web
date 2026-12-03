@@ -522,3 +522,97 @@ export interface LigneScolariteDto {
   moyenneClasse: number | null;
   appreciation: string;
 }
+
+// ---------------------------------------------------------------- Paramètres (SFD § 5.15)
+export interface LigneNiveauDto {
+  id: string;
+  cycle: CycleCode;
+  libelle: string;
+  classes: number;
+  eleves: number;
+  evaluation: string;
+  examen: string;
+  ageMin?: number;
+  actif: boolean;
+}
+
+export interface LigneMatiereParamDto {
+  id: string;
+  matiereId: string;
+  nom: string;
+  coefficient: number;
+  heures: number;
+  enseignant: string;
+  noteSur: number;
+  compteComposition: boolean;
+  serie?: string;
+}
+
+export interface MatieresParamDto {
+  niveaux: { id: string; libelle: string; cycle: CycleCode }[];
+  niveauId: string;
+  totalCoefficients: number;
+  lignes: LigneMatiereParamDto[];
+  catalogue: { id: string; nom: string }[];
+}
+
+export interface PeriodeParamDto {
+  id: string;
+  libelle: string;
+  debut: string;
+  fin: string;
+  clotureNotes: string;
+  conseil: string;
+  remiseBulletins: string;
+  statut: 'en_cours' | 'a_venir' | 'terminee';
+}
+
+export interface NotationParamDto {
+  anneeLibelle: string;
+  rentree: string;
+  finCours: string;
+  periodes: PeriodeParamDto[];
+  notation: import('./modeles').ParametresNotation;
+}
+
+// ---------------------------------------------------------------- Emploi du temps (SFD § 5.10)
+export interface CaseEdtDto {
+  id: string;
+  jour: number;
+  debut: string;
+  fin: string;
+  matiere: string;
+  classeId: string;
+  classe: string;
+  enseignantId?: string;
+  enseignant: string;
+  salleId?: string;
+  salle: string;
+  remplacant?: string;
+  conflit?: string;
+}
+
+export interface EdtDto {
+  vue: 'classe' | 'enseignant' | 'salle';
+  cibleId: string;
+  cibleNom: string;
+  semaine: { debut: string; fin: string; jours: string[] };
+  plages: { debut: string; fin: string }[];
+  cases: CaseEdtDto[];
+  conflits: string[];
+  options: { classes: { id: string; nom: string }[]; enseignants: { id: string; nom: string }[]; salles: { id: string; nom: string }[]; matieres: { id: string; nom: string }[] };
+  modifiable: boolean;
+}
+
+export interface RemplacementDto {
+  creneauId: string;
+  enseignantAbsent: string;
+  classe: string;
+  matiere: string;
+  debut: string;
+  fin: string;
+  salle: string;
+  remplacantId?: string;
+  remplacant?: string;
+  disponibles: { id: string; nom: string }[];
+}

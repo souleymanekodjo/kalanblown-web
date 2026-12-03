@@ -75,6 +75,26 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'emploi-du-temps',
+        data: { titre: 'Emploi du temps' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/emploi-du-temps/grille-edt').then((m) => m.GrilleEdt) },
+          { path: 'remplacements', data: { titre: 'Remplacements' }, loadComponent: () => import('./features/emploi-du-temps/remplacements').then((m) => m.Remplacements) },
+        ],
+      },
+      {
+        path: 'parametres',
+        data: { titre: 'Paramètres' },
+        loadComponent: () => import('./features/parametres/cadre-parametres').then((m) => m.CadreParametres),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'niveaux' },
+          { path: 'etablissement', data: { titre: 'Établissement' }, loadComponent: () => import('./features/parametres/etablissement').then((m) => m.ParamEtablissement) },
+          { path: 'niveaux', data: { titre: 'Cycles et niveaux' }, loadComponent: () => import('./features/parametres/niveaux').then((m) => m.ParamNiveaux) },
+          { path: 'matieres', data: { titre: 'Matières et coefficients' }, loadComponent: () => import('./features/parametres/matieres').then((m) => m.ParamMatieres) },
+          { path: 'notation', data: { titre: 'Périodes et notation' }, loadComponent: () => import('./features/parametres/notation').then((m) => m.ParamNotation) },
+        ],
+      },
+      {
         path: 'classes',
         data: { titre: 'Classes' },
         children: [

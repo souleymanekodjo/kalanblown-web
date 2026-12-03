@@ -77,7 +77,7 @@ export const NIVEAUX: Niveau[] = [
 ];
 
 export const SALLES: Salle[] = [
-  ...Array.from({ length: 16 }, (_, i): Salle => ({ id: `sal-${i + 1}`, nom: `Salle ${i + 1}`, capacite: 40, type: 'classe' })),
+  ...Array.from({ length: 18 }, (_, i): Salle => ({ id: `sal-${i + 1}`, nom: `Salle ${i + 1}`, capacite: 40, type: 'classe' })),
   { id: 'sal-lab', nom: 'Laboratoire', capacite: 35, type: 'laboratoire' },
   { id: 'sal-sport', nom: 'Terrain de sport', capacite: 80, type: 'sport' },
 ];
@@ -112,8 +112,8 @@ export const DEF_CLASSES: DefClasse[] = [
   { id: 'cls-c8a', niveauId: 'niv-c8', cycle: 'college', nom: '8e année A', lettre: 'A', effectif: 26, capacite: 40, salle: 'sal-14' },
   { id: 'cls-c9a', niveauId: 'niv-c9', cycle: 'college', nom: '9e année A', lettre: 'A', effectif: 27, capacite: 40, salle: 'sal-15' },
   { id: 'cls-c9b', niveauId: 'niv-c9', cycle: 'college', nom: '9e année B', lettre: 'B', effectif: 26, capacite: 40, salle: 'sal-16' },
-  { id: 'cls-l10a', niveauId: 'niv-l10', cycle: 'lycee', nom: '10e année A', lettre: 'A', effectif: 32, capacite: 40, salle: 'sal-13' },
-  { id: 'cls-lT-tse', niveauId: 'niv-lT', cycle: 'lycee', nom: 'Terminale TSE', lettre: '', serie: 'TSE', effectif: 33, capacite: 40, salle: 'sal-14' },
+  { id: 'cls-l10a', niveauId: 'niv-l10', cycle: 'lycee', nom: '10e année A', lettre: 'A', effectif: 32, capacite: 40, salle: 'sal-17' },
+  { id: 'cls-lT-tse', niveauId: 'niv-lT', cycle: 'lycee', nom: 'Terminale TSE', lettre: '', serie: 'TSE', effectif: 33, capacite: 40, salle: 'sal-18' },
 ];
 
 export function classes(): Classe[] {

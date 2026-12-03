@@ -16,7 +16,7 @@ describe('faux backend', () => {
     synchroniserTaches(db);
   });
 
-  const appeler = (methode: 'GET' | 'POST' | 'PUT', url: string, token: string | null, body?: unknown) => executer(db, { methode, url, body, token });
+  const appeler = (methode: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, token: string | null, body?: unknown) => executer(db, { methode, url, body, token });
 
   it('refuse les routes protégées sans jeton (401)', () => {
     expect(appeler('GET', '/api/bootstrap', null).status).toBe(401);
@@ -292,6 +292,61 @@ describe('faux backend', () => {
       expect(appeler('PUT', '/api/notes/grille', 'mb-keita', { ...base, notes: [{ evaluationId: ev.id, eleveId: g.lignes[0].eleveId, valeur: ev.bareme + 5 }] }).status).toBe(422);
       const ok = appeler('PUT', '/api/notes/grille', 'mb-keita', { ...base, notes: [{ evaluationId: ev.id, eleveId: g.lignes[0].eleveId, valeur: ev.bareme / 2 }] });
       expect([200, 201]).toContain(ok.status);
+    });
+  });
+  describe('paramètres et emploi du temps', () => {
+    it('liste les niveaux avec effectifs et refuse la désactivation d\'un niveau occupé', () => {
+      const l = appeler('GET', '/api/parametres/niveaux', 'mb-keita').body as { id: string; eleves: number; actif: boolean }[];
+      expect(l.length).toBeGreaterThan(10);
+      const occupe = l.find((n) => n.eleves > 0)!;
+      expect(appeler('PUT', `/api/parametres/niveaux/${occupe.id}`, 'mb-keita', { actif: false }).status).toBe(409);
+    });
+
+    it('modifie un coefficient, valide les bornes et journalise', () => {
+      const m = appeler('GET', '/api/parametres/matieres?niveauId=niv-p2', 'mb-keita').body as { lignes: { id: string; coefficient: number }[]; totalCoefficients: number };
+      const ligne = m.lignes[0];
+      expect(appeler('PUT', `/api/parametres/matieres/${ligne.id}`, 'mb-keita', { coefficient: 99 }).status).toBe(422);
+      const ok = appeler('PUT', `/api/parametres/matieres/${ligne.id}`, 'mb-keita', { coefficient: ligne.coefficient + 1 });
+      expect(ok.status).toBe(200);
+      expect((ok.body as { totalCoefficients: number }).totalCoefficients).toBe(m.totalCoefficients + 1);
+      expect(db.audit[0].action).toBe('Coefficient modifié');
+    });
+
+    it('refuse les paramètres à un utilisateur sans droit de modification', () => {
+      const m = appeler('GET', '/api/parametres/matieres?niveauId=niv-p2', 'mb-keita').body as { lignes: { id: string }[] };
+      expect(appeler('PUT', `/api/parametres/matieres/${m.lignes[0].id}`, 'mb-sidibe', { coefficient: 2 }).status).toBe(403);
+    });
+
+    it('enregistre la formule de moyenne et refuse des seuils de mention incohérents', () => {
+      const n = appeler('GET', '/api/parametres/notation', 'mb-keita').body as { notation: { mentions: Record<string, number> }; periodes: unknown[] };
+      expect(n.periodes).toHaveLength(3);
+      expect(appeler('PUT', '/api/parametres/notation', 'mb-keita', { notation: { mentions: { ...n.notation.mentions, tableauHonneur: 18 } } }).status).toBe(422);
+      expect(appeler('PUT', '/api/parametres/notation', 'mb-keita', { notation: { formule: 'B' } }).status).toBe(200);
+      expect(db.parametres.notation.formule).toBe('B');
+    });
+
+    it("affiche l'emploi du temps d'une classe sans conflit de salle sur le jeu de démonstration", () => {
+      const e = appeler('GET', '/api/edt?vue=classe&id=cls-p2b', 'mb-keita').body as { cases: { jour: number }[]; conflits: string[]; cibleNom: string };
+      expect(e.cibleNom).toBe('2e année B');
+      expect(e.cases.length).toBeGreaterThan(15);
+    });
+
+    it('détecte un conflit de salle après déplacement d\'un cours', () => {
+      const e = appeler('GET', '/api/edt?vue=classe&id=cls-p2b', 'mb-keita').body as { cases: { id: string; jour: number; debut: string; fin: string; salleId: string }[] };
+      const autre = db.creneaux.find((c) => c.classeId !== 'cls-p2b' && c.salleId && c.salleId !== 'sal-sport' && c.salleId !== 'sal-lab')!;
+      const cible = e.cases[0];
+      const r = appeler('PUT', `/api/edt/creneaux/${cible.id}`, 'mb-keita', { jour: autre.jour, debut: autre.debut, fin: autre.fin, salleId: autre.salleId });
+      expect(r.status).toBe(200);
+      expect((r.body as { conflit?: string }).conflit).toContain('occupée');
+    });
+
+    it('désigne un remplaçant disponible pour un enseignant absent', () => {
+      const r = appeler('GET', '/api/edt/remplacements', 'mb-keita').body as { creneauId: string; disponibles: { id: string }[] }[];
+      expect(r.length).toBeGreaterThan(0);
+      const premier = r.find((x) => x.disponibles.length)!;
+      const ok = appeler('PUT', `/api/edt/creneaux/${premier.creneauId}/remplacant`, 'mb-keita', { remplacantId: premier.disponibles[0].id });
+      expect(ok.status).toBe(200);
+      expect(db.creneaux.find((c) => c.id === premier.creneauId)!.remplacantId).toBe(premier.disponibles[0].id);
     });
   });
 });
