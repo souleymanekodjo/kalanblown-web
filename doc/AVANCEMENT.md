@@ -4,7 +4,7 @@ Travail réalisé en autonomie, un commit + push par passe ou fonctionnalité. L
 
 ## Décisions prises en autonomie
 
-- **Emplacement** : projet Angular 22 dans `kalanblown-web/` (le dépôt racine contient l'ancienne application PHP).
+- **Emplacement** : projet Angular 22 à la racine du dépôt (au départ dans `kalanblown-web/` de l’ancien dépôt `sms-web-app`, qui contient l’ancienne application PHP).
 - **Domaine métier** : un seul micro-service front `ms-scolarite/` (voir plan § 3).
 - **Alias** : `@core/*`, `@shared/*`, `@portail/*`, `@scolarite/*`.
 - **Excel** : export SpreadsheetML (.xls) sans dépendance, plutôt que SheetJS.
