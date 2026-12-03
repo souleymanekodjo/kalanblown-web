@@ -1,0 +1,17 @@
+api_get.php
+//no table
+$sql = $con->query("SELECT * FROM tarifs2023 ORDER BY idClasse ASC");
+
+//no tables
+frais_transport
+
+//
+Excemption no
+
+montants_a_payer
+montants_a_payer_ref
+montants
+
+//
+montants_payees
+montants_payee_inscription

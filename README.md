@@ -4,8 +4,8 @@ Back-office web de la plateforme de gestion scolaire Kalanblown (SFD v1.0). Les 
 un faux backend (`ms-scolarite/data-access/mock`) intercepte les appels HTTP `/api/*`, part d'un jeu de départ
 (`src/assets/mock/kalanblown-db.json`) et conserve les modifications dans IndexedDB.
 
-- Plan complet : [`../doc/PLAN_FRONTEND_ANGULAR_Kalanblown.md`](../doc/PLAN_FRONTEND_ANGULAR_Kalanblown.md)
-- Journal d'avancement et décisions prises en autonomie : [`../doc/AVANCEMENT.md`](../doc/AVANCEMENT.md)
+- Plan complet : [`doc/PLAN_FRONTEND_ANGULAR_Kalanblown.md`](doc/PLAN_FRONTEND_ANGULAR_Kalanblown.md)
+- Journal d'avancement et décisions prises en autonomie : [`doc/AVANCEMENT.md`](doc/AVANCEMENT.md)
 
 ## Écrans réalisés
 
