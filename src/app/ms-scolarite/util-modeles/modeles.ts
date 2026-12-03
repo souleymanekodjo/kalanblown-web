@@ -1,3 +1,4 @@
+import { Domaine } from './acces';
 import { CycleCode, SerieCode } from './cycles';
 
 /** Dates ISO : 'AAAA-MM-JJ' ; date-heure ISO : 'AAAA-MM-JJTHH:MM'. Montants en francs CFA entiers. */
@@ -595,6 +596,8 @@ export interface Tache {
   titre: string;
   detail: string;
   priorite: PrioriteTache;
+  /** Domaine de droits nécessaire pour voir la tâche. */
+  domaine: Domaine;
   cycle?: CycleCode;
   responsableFonctionId?: string;
   responsableId?: string;

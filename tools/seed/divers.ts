@@ -92,8 +92,8 @@ export function genererNotifications(): NotificationWeb[] {
 
 export function genererTachesManuelles(): Tache[] {
   return [
-    { id: 'tch-m1', type: 'manuelle', titre: 'Préparer la réunion des parents du 28/11', detail: 'Salle, ordre du jour, convocations', priorite: 'normale', responsableId: 'mb-keita', echeance: '2026-11-27T17:00', lien: '/global/calendrier', statut: 'ouverte', auto: false, creeLe: '2026-11-22T09:00' },
-    { id: 'tch-m2', type: 'manuelle', titre: 'Commander les fournitures du 2e trimestre', detail: 'Craies, cahiers, photocopies', priorite: 'normale', responsableId: 'mb-sidibe', echeance: '2026-12-05T17:00', lien: '/global/a-traiter', statut: 'ouverte', auto: false, creeLe: '2026-11-20T10:00' },
+    { id: 'tch-m1', type: 'manuelle', titre: 'Préparer la réunion des parents du 28/11', detail: 'Salle, ordre du jour, convocations', priorite: 'normale', domaine: 'communication', responsableId: 'mb-keita', echeance: '2026-11-27T17:00', lien: '/global/calendrier', statut: 'ouverte', auto: false, creeLe: '2026-11-22T09:00' },
+    { id: 'tch-m2', type: 'manuelle', titre: 'Commander les fournitures du 2e trimestre', detail: 'Craies, cahiers, photocopies', priorite: 'normale', domaine: 'parametres', responsableId: 'mb-sidibe', echeance: '2026-12-05T17:00', lien: '/global/a-traiter', statut: 'ouverte', auto: false, creeLe: '2026-11-20T10:00' },
   ];
 }
 
