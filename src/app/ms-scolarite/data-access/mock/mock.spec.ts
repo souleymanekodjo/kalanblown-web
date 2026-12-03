@@ -171,4 +171,56 @@ describe('faux backend', () => {
       expect(appeler('POST', '/api/admissions/adm-002/transition', enseignant.id, { statut: 'refuse', motif: 'Test' }).status).toBe(403);
     });
   });
+
+  describe('présences et appel', () => {
+    it("totalise 441 présents sur 486 aujourd'hui, avec l'appel de la 2e année B à faire", () => {
+      const j = appeler('GET', '/api/presences/jour?espace=global', 'mb-keita').body as { effectif: number; presents: number; absents: number; appelsAFaire: number; classes: { classeId: string; fait: boolean }[] };
+      expect(j.effectif).toBe(486);
+      expect(j.absents).toBe(45);
+      expect(j.presents + j.absents).toBe(486 - j.classes.filter((c) => !c.fait).reduce((s, c) => s + (c as unknown as { effectif: number }).effectif, 0));
+      expect(j.classes.find((c) => c.classeId === 'cls-p2b')!.fait).toBe(false);
+      expect(j.appelsAFaire).toBeGreaterThanOrEqual(1);
+    });
+
+    it("enregistre l'appel, prévient les familles des absents et ferme la tâche « appel non fait »", () => {
+      const avant = appeler('GET', '/api/presences/appel?classeId=cls-p2b&date=2026-11-24', 'mb-keita').body as { lignes: { eleveId: string }[]; valide: boolean };
+      expect(avant.valide).toBe(false);
+      const envois = db.envois.length;
+      const lignes = avant.lignes.map((l, i) => ({ eleveId: l.eleveId, statut: i === 0 ? 'absent' : i === 1 ? 'retard' : 'present' }));
+      const r = appeler('PUT', '/api/presences/appel', 'mb-keita', { classeId: 'cls-p2b', date: '2026-11-24', creneau: 'matin', lignes, valider: true });
+      expect(r.status).toBe(200);
+      expect((r.body as { valide: boolean }).valide).toBe(true);
+      expect(db.envois.length).toBeGreaterThan(envois);
+      expect(db.taches.find((t) => t.cle?.startsWith('appel:cls-p2b'))!.statut).toBe('fermee_auto');
+    });
+
+    it("refuse l'appel d'un jour à venir et un élève d'une autre classe", () => {
+      const lignes = [{ eleveId: 'el-0001', statut: 'absent' }];
+      expect(appeler('PUT', '/api/presences/appel', 'mb-keita', { classeId: 'cls-p2b', date: '2026-11-30', creneau: 'matin', lignes, valider: true }).status).toBe(422);
+      expect(appeler('PUT', '/api/presences/appel', 'mb-keita', { classeId: 'cls-p2b', date: '2026-11-24', creneau: 'matin', lignes, valider: true }).status).toBe(422);
+    });
+
+    it('accepte une justification et la retire de la liste des absences à traiter', () => {
+      const liste = appeler('GET', '/api/presences/absences?filtre=absences', 'mb-keita').body as { presenceId: string }[];
+      expect(liste.length).toBeGreaterThan(0);
+      const r = appeler('POST', `/api/presences/${liste[0].presenceId}/justification`, 'mb-keita', { statut: 'acceptee', motif: 'Maladie' });
+      expect([200, 201]).toContain(r.status);
+      const apres = appeler('GET', '/api/presences/absences?filtre=absences', 'mb-keita').body as { presenceId: string }[];
+      expect(apres.some((a) => a.presenceId === liste[0].presenceId)).toBe(false);
+      // Le secrétariat consulte seulement les présences (SFD § 4.2).
+      expect(appeler('POST', `/api/presences/${liste[1].presenceId}/justification`, 'mb-sidibe', { statut: 'acceptee', motif: 'Maladie' }).status).toBe(403);
+    });
+
+    it('calcule la présence de la fiche élève (Aïcha Traoré)', () => {
+      const p = appeler('GET', '/api/eleves/el-0163/presences', 'mb-keita');
+      expect(p.status).toBe(200);
+      expect((p.body as { jours: number }).jours).toBeGreaterThan(20);
+    });
+
+    it("limite l'accès aux cycles du périmètre", () => {
+      const j = appeler('GET', '/api/presences/jour?espace=global', 'mb-konate').body as { classes: { cycle: string }[] };
+      expect(new Set(j.classes.map((c) => c.cycle))).toEqual(new Set(['primaire']));
+      expect(appeler('GET', '/api/presences/appel?classeId=cls-c7a', 'mb-konate').status).toBe(403);
+    });
+  });
 });

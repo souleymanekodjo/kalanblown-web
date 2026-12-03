@@ -197,3 +197,99 @@ export interface AdmissionDetailDto {
   frais: { libelle: string; montant: number; remise: number; echeance: string }[];
   piecesManquantes: string[];
 }
+
+// ---------------------------------------------------------------- Présences (§ 5.6)
+export type MarquePresence = 'present' | 'absent' | 'retard';
+
+export interface LigneAppelDto {
+  eleveId: string;
+  numero: number;
+  nom: string;
+  prenom: string;
+  statut: MarquePresence;
+  heureArrivee?: string;
+  /** Rappel utile à l'appel (absence récente justifiée, allergie…). */
+  note?: string;
+}
+
+export interface CreneauAppelDto {
+  cle: string;
+  debut: string;
+  fin?: string;
+  libelle: string;
+  fait: boolean;
+}
+
+export interface AppelDto {
+  classeId: string;
+  classeNom: string;
+  cycle: CycleCode;
+  effectif: number;
+  date: string;
+  creneau: string;
+  debut: string;
+  libelle: string;
+  enseignant?: string;
+  creneaux: CreneauAppelDto[];
+  valide: boolean;
+  valideLe?: string;
+  lignes: LigneAppelDto[];
+  modifiable: boolean;
+}
+
+export interface ClasseJourDto {
+  classeId: string;
+  nom: string;
+  cycle: CycleCode;
+  titulaireNom: string;
+  remplacant?: string;
+  effectif: number;
+  /** Nombre d'élèves pointés par le dernier appel validé ; null si aucun appel fait. */
+  presents: number | null;
+  absents: number;
+  retards: number;
+  fait: boolean;
+  creneaux: CreneauAppelDto[];
+}
+
+export interface JourPresencesDto {
+  date: string;
+  classes: ClasseJourDto[];
+  effectif: number;
+  presents: number;
+  absents: number;
+  retards: number;
+  appelsAFaire: number;
+}
+
+export interface AbsenceDto {
+  presenceId: string;
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode;
+  date: string;
+  creneau: string;
+  statut: 'absent' | 'retard';
+  heureArrivee?: string;
+  justification?: NonNullable<import('./modeles').Presence['justification']>;
+  ageHeures: number;
+}
+
+export interface JourEleveDto {
+  date: string;
+  marque: 'P' | 'A' | 'R' | 'E' | null;
+}
+
+export interface PresenceEleveDto {
+  depuis: string;
+  jours: number;
+  presences: number;
+  absencesJustifiees: number;
+  absencesNonJustifiees: number;
+  retards: number;
+  taux: number | null;
+  calendrier: JourEleveDto[];
+  mois: string;
+  justifications: AbsenceDto[];
+}

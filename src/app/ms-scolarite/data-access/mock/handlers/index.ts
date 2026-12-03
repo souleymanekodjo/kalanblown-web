@@ -4,6 +4,7 @@ import { ROUTES_AUTH } from './auth';
 import { ROUTES_DEMO } from './demo';
 import { ROUTES_ELEVES } from './eleves';
 import { ROUTES_NOTIFICATIONS } from './notifications';
+import { ROUTES_PRESENCES } from './presences';
 import { ROUTES_RECHERCHE } from './recherche';
 
 let enregistre = false;
@@ -18,4 +19,5 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_RECHERCHE);
   enregistrer(ROUTES_ELEVES);
   enregistrer(ROUTES_ADMISSIONS);
+  enregistrer(ROUTES_PRESENCES);
 }

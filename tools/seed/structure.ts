@@ -127,6 +127,7 @@ export function classes(): Classe[] {
     serie: c.serie,
     capacite: c.capacite,
     salleId: c.salle,
+    titulaireId: TITULAIRES[c.id],
   }));
 }
 
