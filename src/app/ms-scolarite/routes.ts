@@ -27,7 +27,7 @@ export const routes: Routes = [
               { path: 'historique', loadComponent: () => import('./features/eleve-fiche/historique').then((m) => m.OngletHistorique) },
               { path: 'presence', loadComponent: () => import('./features/eleve-fiche/presence').then((m) => m.OngletPresence) },
               { path: 'scolarite', loadComponent: () => import('./features/eleve-fiche/scolarite').then((m) => m.OngletScolarite) },
-              { path: 'finances', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+              { path: 'finances', loadComponent: () => import('./features/eleve-fiche/finances').then((m) => m.OngletFinances) },
               { path: 'communication', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
             ],
           },
@@ -106,6 +106,17 @@ export const routes: Routes = [
         path: 'incidents',
         data: { titre: 'Incidents' },
         loadComponent: () => import('./features/incidents/liste-incidents').then((m) => m.ListeIncidents),
+      },
+      {
+        path: 'finances',
+        data: { titre: 'Finances' },
+        loadComponent: () => import('./features/finances/cadre-finances').then((m) => m.CadreFinances),
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/finances/paiements').then((m) => m.FinancePaiements) },
+          { path: 'echeances', data: { titre: 'Échéances et impayés' }, loadComponent: () => import('./features/finances/echeances').then((m) => m.FinanceEcheances) },
+          { path: 'rapprochement', data: { titre: 'Rapprochement' }, loadComponent: () => import('./features/finances/rapprochement').then((m) => m.FinanceRapprochement) },
+          { path: 'frais', data: { titre: 'Grille des frais' }, loadComponent: () => import('./features/finances/frais').then((m) => m.FinanceFrais) },
+        ],
       },
       {
         path: 'parametres',

@@ -430,4 +430,98 @@ describe('faux backend', () => {
       expect(appeler('PUT', `/api/orientation/voeux/${sans.eleveId}`, 'mb-keita', { avisConseil: 'Avis' }).status).toBe(409);
     });
   });
+  describe('finances', () => {
+    const aicha = () => db.eleves.find((e) => e.id === 'el-0163')!;
+    const resteDe = (id: string) => db.echeancier.filter((l) => l.eleveId === id).reduce((t, l) => t + Math.max(0, l.montant - l.remise - l.paye), 0);
+
+    it('résume la situation du jour et du mois', () => {
+      const r = appeler('GET', '/api/finances/resume', 'mb-keita').body as { encaisseMois: { montant: number }; impayes: { montant: number }; aRapprocher: { nombre: number } };
+      expect(r.encaisseMois.montant).toBeGreaterThan(0);
+      expect(r.impayes.montant).toBeGreaterThan(0);
+      expect(r.aRapprocher.nombre).toBe(8);
+    });
+
+    it("refuse l'accès aux finances à un enseignant", () => {
+      const ens = db.membres.find((m) => m.fonctionId === 'fn-enseignant')!;
+      expect(appeler('GET', '/api/finances/resume', ens.id).status).toBe(403);
+    });
+
+    it('encaisse en espèces, affecte dans l\'ordre des échéances et refuse un montant trop élevé', () => {
+      const avant = resteDe('el-0163');
+      expect(avant).toBeGreaterThan(0);
+      expect(appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: avant + 1, mode: 'especes' }).status).toBe(422);
+      expect(appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 0, mode: 'especes' }).status).toBe(422);
+      const r = appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 10000, mode: 'especes' });
+      expect(r.status).toBe(201);
+      expect(resteDe('el-0163')).toBe(avant - 10000);
+      expect((r.body as { reference: string }).reference).toMatch(/^REC-\d{4}-\d{4}$/);
+      expect(aicha()).toBeDefined();
+    });
+
+    it('exige une caisse ouverte pour les espèces', () => {
+      db.sessionsCaisse = db.sessionsCaisse.filter((s) => s.date !== '2026-11-24');
+      expect(appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 5000, mode: 'especes' }).status).toBe(409);
+      expect(appeler('POST', '/api/finances/caisse/ouvrir', 'mb-keita', { fondInitial: 20000 }).status).toBe(201);
+      expect(appeler('POST', '/api/finances/caisse/ouvrir', 'mb-keita', { fondInitial: 20000 }).status).toBe(409);
+      expect(appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 5000, mode: 'especes' }).status).toBe(201);
+    });
+
+    it('Mobile Money : numéro valide, paiement en cours puis confirmé ou expiré', () => {
+      const avant = resteDe('el-0163');
+      expect(appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 5000, mode: 'orange_money', telephone: '123' }).status).toBe(422);
+      const r = appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 5000, mode: 'orange_money', telephone: '+223 70 12 34 56' });
+      const p = r.body as { id: string; statut: string; reference: string };
+      expect(p.statut).toBe('en_cours');
+      expect(p.reference).toMatch(/^MM-\d{5}$/);
+      expect(resteDe('el-0163')).toBe(avant);
+      expect(appeler('POST', `/api/finances/paiements/${p.id}/confirmer`, 'mb-keita', { issue: 'succes' }).status).toBe(201);
+      expect(resteDe('el-0163')).toBe(avant - 5000);
+      const r2 = appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 5000, mode: 'moov_money', telephone: '+223 60 12 34 56' }).body as { id: string };
+      appeler('PUT', '/api/demo/horloge', 'mb-keita', { maintenant: '2026-11-24T10:00' });
+      expect(appeler('POST', `/api/finances/paiements/${r2.id}/confirmer`, 'mb-keita', { issue: 'succes' }).status).toBe(409);
+      expect(resteDe('el-0163')).toBe(avant - 5000);
+    });
+
+    it("annule un paiement avec motif, réservé à la direction et à la comptabilité", () => {
+      const avant = resteDe('el-0163');
+      const p = appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 7000, mode: 'especes' }).body as { id: string };
+      expect(appeler('POST', `/api/finances/paiements/${p.id}/annuler`, 'mb-sidibe', { motif: 'Erreur' }).status).toBe(403);
+      expect(appeler('POST', `/api/finances/paiements/${p.id}/annuler`, 'mb-keita', { motif: '' }).status).toBe(422);
+      expect(appeler('POST', `/api/finances/paiements/${p.id}/annuler`, 'mb-keita', { motif: 'Erreur de saisie' }).status).toBe(201);
+      expect(resteDe('el-0163')).toBe(avant);
+      expect(appeler('POST', `/api/finances/paiements/${p.id}/annuler`, 'mb-keita', { motif: 'Encore' }).status).toBe(409);
+    });
+
+    it('rapproche un virement avec un élève et refuse un montant supérieur au dû', () => {
+      const v = (appeler('GET', '/api/finances/virements', 'mb-keita').body as { id: string; montant: number; suggestions: { eleveId: string }[] }[]);
+      expect(v.length).toBe(8);
+      const avecSuggestion = v.find((x) => x.suggestions.length)!;
+      expect(avecSuggestion).toBeDefined();
+      const r = appeler('POST', `/api/finances/virements/${avecSuggestion.id}/rapprocher`, 'mb-keita', { eleveId: avecSuggestion.suggestions[0].eleveId });
+      expect([201, 409]).toContain(r.status);
+      expect(appeler('POST', `/api/finances/virements/${v.find((x) => x.id !== avecSuggestion.id)!.id}/rapprocher`, 'mb-keita', { eleveId: 'inconnu' }).status).toBe(422);
+    });
+
+    it('clôture la caisse : écart commenté, réservé à la comptabilité', () => {
+      const c = appeler('GET', '/api/finances/caisse', 'mb-keita').body as { especesAttendues: number };
+      expect(appeler('POST', '/api/finances/caisse/cloturer', 'mb-sidibe', { especesComptees: c.especesAttendues }).status).toBe(403);
+      expect(appeler('POST', '/api/finances/caisse/cloturer', 'mb-keita', { especesComptees: c.especesAttendues - 500 }).status).toBe(422);
+      expect(appeler('POST', '/api/finances/caisse/cloturer', 'mb-keita', { especesComptees: c.especesAttendues - 500, commentaire: 'Monnaie manquante' }).status).toBe(201);
+      expect(appeler('POST', '/api/finances/paiements', 'mb-keita', { eleveId: 'el-0163', montant: 1000, mode: 'especes' }).status).toBe(409);
+    });
+
+    it('accorde une remise motivée sans dépasser le reste dû', () => {
+      const ligne = db.echeancier.find((l) => l.eleveId === 'el-0163' && l.montant - l.remise - l.paye > 1000)!;
+      expect(appeler('POST', '/api/finances/remise', 'mb-sidibe', { ligneId: ligne.id, montant: 1000, motif: 'Fratrie' }).status).toBe(403);
+      expect(appeler('POST', '/api/finances/remise', 'mb-keita', { ligneId: ligne.id, montant: 1000, motif: '' }).status).toBe(422);
+      expect(appeler('POST', '/api/finances/remise', 'mb-keita', { ligneId: ligne.id, montant: 99_000_000, motif: 'x' }).status).toBe(422);
+      expect(appeler('POST', '/api/finances/remise', 'mb-keita', { ligneId: ligne.id, montant: 1000, motif: 'Fratrie' }).status).toBe(201);
+    });
+
+    it('envoie des relances aux familles en retard', () => {
+      const r = appeler('POST', '/api/finances/relances', 'mb-keita', {});
+      expect(r.status).toBe(201);
+      expect(appeler('GET', '/api/finances/echeances', 'mb-keita').status).toBe(200);
+    });
+  });
 });

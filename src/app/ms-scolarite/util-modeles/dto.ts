@@ -731,3 +731,118 @@ export interface OrientationDto {
   voeux: VoeuxDto[];
   peutGerer: boolean;
 }
+
+// ---------------------------------------------------------------- Finances (SFD § 5.13)
+export interface FinanceResumeDto {
+  mois: string;
+  encaisseAujourdhui: { montant: number; nombre: number };
+  encaisseMois: { montant: number; pourcent: number };
+  impayes: { montant: number; familles: number; enRetard: number };
+  aRapprocher: { nombre: number; montant: number };
+}
+
+export interface PaiementLigneDto {
+  id: string;
+  reference: string;
+  dateHeure: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode | null;
+  payeur: string;
+  motif: string;
+  mode: 'especes' | 'orange_money' | 'moov_money' | 'virement' | 'cheque';
+  encaissePar: string;
+  montant: number;
+  statut: 'en_cours' | 'valide' | 'partiel' | 'a_rapprocher' | 'annule' | 'expire';
+}
+
+export interface ImpayeDto {
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode | null;
+  payeur: string;
+  telephone: string;
+  reste: number;
+  plusAncienne: string;
+  joursRetard: number;
+  nbLignes: number;
+  derniereRelance?: string;
+}
+
+export interface VirementDto {
+  id: string;
+  reference: string;
+  dateHeure: string;
+  payeur: string;
+  libelleBancaire: string;
+  montant: number;
+  suggestions: { eleveId: string; nom: string; classeNom: string; reste: number; pertinence: number }[];
+}
+
+export interface FraisDto {
+  id: string;
+  libelle: string;
+  type: string;
+  cycle: CycleCode;
+  niveaux: string;
+  montant: number;
+  periodicite: string;
+  echeances: string;
+  optionnel: boolean;
+}
+
+export interface LigneEcheancierDto {
+  id: string;
+  libelle: string;
+  type: string;
+  echeance: string;
+  montant: number;
+  remise: number;
+  motifRemise?: string;
+  paye: number;
+  reste: number;
+  statut: 'a_venir' | 'a_payer' | 'paye' | 'partiel' | 'en_retard';
+}
+
+export interface EcheancierEleveDto {
+  eleveId: string;
+  eleveNom: string;
+  matricule: string;
+  classeNom: string;
+  cycle: CycleCode | null;
+  total: number;
+  paye: number;
+  reste: number;
+  pourcentPaye: number;
+  retard: number;
+  prochaine?: { montant: number; date: string };
+  lignes: LigneEcheancierDto[];
+  paiements: PaiementLigneDto[];
+  peutEncaisser: boolean;
+  peutRemise: boolean;
+  peutAnnuler: boolean;
+}
+
+export interface CaisseDto {
+  date: string;
+  session: { id: string; caissier: string; ouverteLe: string; fondInitial: number; clotureeLe?: string; especesComptees?: number; ecart?: number } | null;
+  especesAttendues: number;
+  encaisseEspeces: number;
+  peutOuvrir: boolean;
+  peutCloturer: boolean;
+}
+
+export interface RecuDto {
+  reference: string;
+  dateHeure: string;
+  etablissement: { nom: string; quartier: string; commune: string; telephone: string };
+  payeur: string;
+  eleves: string[];
+  lignes: { libelle: string; montant: number }[];
+  mode: string;
+  montant: number;
+  encaissePar: string;
+  statut: string;
+  annulation?: { date: string; motif: string; contreRecu: string };
+}
