@@ -123,8 +123,8 @@ main { flex: 1; min-width: 0; outline: none; }
 .kb-voile { position: fixed; inset: 0; z-index: 50; }
 .kb-voile.haut, .kb-voile.droite { z-index: 80; }
 @media (max-width: 600px) {
-  .crumb a, .crumb .sep-c { display: none; }
-  .compte kb-icone, .tb .aide { display: none; }
+  .crumb a, .crumb .sep-c { display: none !important; }
+  .compte kb-icone, .tb .aide { display: none !important; }
   .panneau-notifs { position: fixed; left: 8px; right: 8px; top: 62px; width: auto; }
   .menu-espaces { width: min(300px, calc(100vw - 40px)); }
   .p-liste .r-d, .p-champ .kbd { display: none; }
