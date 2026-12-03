@@ -616,3 +616,24 @@ export interface RemplacementDto {
   remplacant?: string;
   disponibles: { id: string; nom: string }[];
 }
+
+// ---------------------------------------------------------------- Incidents (SFD § 5.12)
+export interface IncidentDto {
+  id: string;
+  dateHeure: string;
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode | null;
+  type: string;
+  lieu: string;
+  description: string;
+  soins: string;
+  declarant: string;
+  statut: 'declare' | 'famille_prevenue' | 'lu' | 'clos';
+  signatureDemandee: boolean;
+  famillePrevenueLe?: string;
+  luLe?: string;
+  discipline?: { faits: string; mesure: 'convocation' | 'avertissement' | 'blame' | 'exclusion_temporaire' | 'aucune'; suivi: string };
+  peutGerer: boolean;
+}

@@ -349,4 +349,31 @@ describe('faux backend', () => {
       expect(db.creneaux.find((c) => c.id === premier.creneauId)!.remplacantId).toBe(premier.disponibles[0].id);
     });
   });
+  describe('incidents', () => {
+    it("déclare un incident, prévient la famille (message simulé) puis refuse de clore avant l'information", () => {
+      const eleve = db.eleves.find((e) => db.inscriptions.some((i) => i.eleveId === e.id && i.active && i.classeId === 'cls-p2b'))!;
+      const avant = db.envois.length;
+      const c = appeler('POST', '/api/incidents', 'mb-keita', { eleveId: eleve.id, type: 'Chute légère', lieu: 'Cour', description: 'Chute sans gravité', soins: 'Pansement' });
+      expect(c.status).toBe(201);
+      const id = (c.body as { id: string }).id;
+      expect(appeler('POST', `/api/incidents/${id}/clore`, 'mb-keita').status).toBe(409);
+      expect(appeler('POST', `/api/incidents/${id}/prevenir`, 'mb-keita').status).toBe(201);
+      expect(db.envois.length).toBeGreaterThan(avant);
+      expect(appeler('POST', `/api/incidents/${id}/prevenir`, 'mb-keita').status).toBe(409);
+      expect(appeler('POST', `/api/incidents/${id}/lu`, 'mb-keita').status).toBe(201);
+      expect(appeler('POST', `/api/incidents/${id}/clore`, 'mb-keita').status).toBe(201);
+    });
+
+    it('refuse un incident sans lieu ou sans description (422)', () => {
+      const e = db.eleves[0];
+      expect(appeler('POST', '/api/incidents', 'mb-keita', { eleveId: e.id, type: 'Chute légère', lieu: '', description: 'x' }).status).toBe(422);
+      expect(appeler('POST', '/api/incidents', 'mb-keita', { eleveId: e.id, type: 'Chute légère', lieu: 'Cour', description: '' }).status).toBe(422);
+    });
+
+    it("réserve l'exclusion temporaire à la direction", () => {
+      const l = appeler('GET', '/api/incidents?espace=primaire', 'mb-konate').body as { id: string }[];
+      const r = appeler('PUT', `/api/incidents/${l[0].id}/discipline`, 'mb-konate', { faits: 'Faits graves', mesure: 'exclusion_temporaire', suivi: '' });
+      expect(r.status).toBe(403);
+    });
+  });
 });

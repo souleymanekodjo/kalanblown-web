@@ -83,6 +83,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'incidents',
+        data: { titre: 'Incidents' },
+        loadComponent: () => import('./features/incidents/liste-incidents').then((m) => m.ListeIncidents),
+      },
+      {
         path: 'parametres',
         data: { titre: 'Paramètres' },
         loadComponent: () => import('./features/parametres/cadre-parametres').then((m) => m.CadreParametres),
