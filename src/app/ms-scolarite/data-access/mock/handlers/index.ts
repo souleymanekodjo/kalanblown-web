@@ -8,6 +8,7 @@ import { ROUTES_DEMO } from './demo';
 import { ROUTES_INCIDENTS } from './incidents';
 import { ROUTES_PRESCOLAIRE } from './prescolaire';
 import { ROUTES_ORIENTATION } from './orientation';
+import { ROUTES_COMMUNICATION } from './communication';
 import { ROUTES_FINANCES } from './finances';
 import { ROUTES_EDT } from './edt';
 import { ROUTES_PARAMETRES } from './parametres';
@@ -38,4 +39,5 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_PRESCOLAIRE);
   enregistrer(ROUTES_ORIENTATION);
   enregistrer(ROUTES_FINANCES);
+  enregistrer(ROUTES_COMMUNICATION);
 }

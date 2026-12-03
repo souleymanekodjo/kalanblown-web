@@ -28,7 +28,7 @@ export const routes: Routes = [
               { path: 'presence', loadComponent: () => import('./features/eleve-fiche/presence').then((m) => m.OngletPresence) },
               { path: 'scolarite', loadComponent: () => import('./features/eleve-fiche/scolarite').then((m) => m.OngletScolarite) },
               { path: 'finances', loadComponent: () => import('./features/eleve-fiche/finances').then((m) => m.OngletFinances) },
-              { path: 'communication', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+              { path: 'communication', loadComponent: () => import('./features/eleve-fiche/communication').then((m) => m.OngletCommunication) },
             ],
           },
         ],
@@ -116,6 +116,16 @@ export const routes: Routes = [
           { path: 'echeances', data: { titre: 'Échéances et impayés' }, loadComponent: () => import('./features/finances/echeances').then((m) => m.FinanceEcheances) },
           { path: 'rapprochement', data: { titre: 'Rapprochement' }, loadComponent: () => import('./features/finances/rapprochement').then((m) => m.FinanceRapprochement) },
           { path: 'frais', data: { titre: 'Grille des frais' }, loadComponent: () => import('./features/finances/frais').then((m) => m.FinanceFrais) },
+        ],
+      },
+      {
+        path: 'communication',
+        data: { titre: 'Communication' },
+        loadComponent: () => import('./features/communication/cadre-communication').then((m) => m.CadreCommunication),
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/communication/messages').then((m) => m.CommunicationMessages) },
+          { path: 'annonces', data: { titre: 'Annonces' }, loadComponent: () => import('./features/communication/annonces').then((m) => m.CommunicationAnnonces) },
+          { path: 'modeles', data: { titre: 'Modèles de message' }, loadComponent: () => import('./features/communication/modeles').then((m) => m.CommunicationModeles) },
         ],
       },
       {

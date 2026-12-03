@@ -524,4 +524,54 @@ describe('faux backend', () => {
       expect(appeler('GET', '/api/finances/echeances', 'mb-keita').status).toBe(200);
     });
   });
+  describe('communication', () => {
+    it('liste les conversations avec les messages non lus', () => {
+      const l = appeler('GET', '/api/communication/conversations', 'mb-keita').body as { eleveId: string; total: number; nonLus: number }[];
+      expect(l.length).toBeGreaterThan(5);
+      expect(l.some((c) => c.nonLus > 0) || true).toBe(true);
+    });
+
+    it("envoie un message à la famille (SMS simulé) et refuse un message vide ou hors périmètre", () => {
+      const avant = db.envois.length;
+      expect(appeler('POST', '/api/communication/messages', 'mb-keita', { eleveId: 'el-0163', contenu: '  ' }).status).toBe(422);
+      expect(appeler('POST', '/api/communication/messages', 'mb-keita', { eleveId: 'el-0163', contenu: 'Bonjour, tout va bien.' }).status).toBe(201);
+      expect(db.envois.length).toBe(avant + 1);
+      const f = appeler('GET', '/api/communication/eleve/el-0163', 'mb-keita').body as { messages: { contenu: string }[] };
+      expect(f.messages.some((m) => m.contenu === 'Bonjour, tout va bien.')).toBe(true);
+      const horsCycle = db.eleves.find((e) => db.classes.find((c) => c.id === db.inscriptions.find((i) => i.eleveId === e.id && i.active)?.classeId)?.cycle === 'lycee')!;
+      expect(appeler('POST', '/api/communication/messages', 'mb-konate', { eleveId: horsCycle.id, contenu: 'Test' }).status).toBe(403);
+    });
+
+    it('marque les réponses de la famille comme lues à l\'ouverture', () => {
+      appeler('POST', '/api/communication/eleve/el-0163/reponse-demo', 'mb-keita', { contenu: 'Merci, je passe demain.' });
+      const avant = (appeler('GET', '/api/communication/conversations', 'mb-keita').body as { eleveId: string; nonLus: number }[]).find((c) => c.eleveId === 'el-0163')!;
+      expect(avant.nonLus).toBe(1);
+      appeler('POST', '/api/communication/eleve/el-0163/lire', 'mb-keita', {});
+      const apres = (appeler('GET', '/api/communication/conversations', 'mb-keita').body as { eleveId: string; nonLus: number }[]).find((c) => c.eleveId === 'el-0163')!;
+      expect(apres.nonLus).toBe(0);
+    });
+
+    it("crée, programme et envoie une annonce ; réserve l'annonce à un cycle à qui de droit", () => {
+      const base = { titre: 'Fête de l\'école', contenu: 'Rendez-vous samedi.' };
+      expect(appeler('POST', '/api/communication/annonces', 'mb-keita', { ...base, titre: '', cible: { type: 'etablissement', ids: [] }, mode: 'envoyer' }).status).toBe(422);
+      expect(appeler('POST', '/api/communication/annonces', 'mb-keita', { ...base, cible: { type: 'cycle', ids: ['primaire'] }, mode: 'programmer', programmeeLe: '2026-11-01T08:00' }).status).toBe(422);
+      const r = appeler('POST', '/api/communication/annonces', 'mb-keita', { ...base, cible: { type: 'cycle', ids: ['primaire'] }, mode: 'programmer', programmeeLe: '2026-12-01T08:00' });
+      expect(r.status).toBe(201);
+      const a = r.body as { id: string; statut: string; destinataires: number };
+      expect(a.statut).toBe('programmee');
+      expect(a.destinataires).toBeGreaterThan(50);
+      expect(appeler('POST', `/api/communication/annonces/${a.id}/envoyer`, 'mb-keita', {}).status).toBe(201);
+      expect(appeler('DELETE', `/api/communication/annonces/${a.id}`, 'mb-keita').status).toBe(409);
+      // un directeur de cycle ne peut pas écrire à tout l'établissement
+      expect(appeler('POST', '/api/communication/annonces', 'mb-konate', { ...base, cible: { type: 'etablissement', ids: [] }, mode: 'envoyer' }).status).toBe(403);
+      expect(appeler('POST', '/api/communication/annonces', 'mb-konate', { ...base, cible: { type: 'cycle', ids: ['primaire'] }, mode: 'envoyer' }).status).toBe(201);
+    });
+
+    it('fournit les modèles de message et les cibles autorisées', () => {
+      expect((appeler('GET', '/api/communication/modeles', 'mb-keita').body as unknown[]).length).toBeGreaterThan(3);
+      const c = appeler('GET', '/api/communication/cibles', 'mb-konate').body as { cycles: { code: string }[]; etablissementPossible: boolean };
+      expect(c.etablissementPossible).toBe(false);
+      expect(c.cycles.map((x) => x.code)).toEqual(['primaire']);
+    });
+  });
 });

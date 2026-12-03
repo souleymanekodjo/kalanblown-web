@@ -846,3 +846,66 @@ export interface RecuDto {
   statut: string;
   annulation?: { date: string; motif: string; contreRecu: string };
 }
+
+// ---------------------------------------------------------------- Communication (SFD § 5.14)
+export interface ConversationDto {
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode | null;
+  contact: string;
+  dernier: { contenu: string; dateHeure: string; sens: 'ecole' | 'famille' };
+  nonLus: number;
+  total: number;
+}
+
+export interface MessageDto {
+  id: string;
+  dateHeure: string;
+  sens: 'ecole' | 'famille';
+  auteur: string;
+  contenu: string;
+  canal: 'app' | 'whatsapp' | 'sms';
+  lu: boolean;
+  pieceJointe?: string;
+}
+
+export interface FilMessagesDto {
+  eleveId: string;
+  eleveNom: string;
+  classeNom: string;
+  cycle: CycleCode | null;
+  contact: { nom: string; lien: string; telephone: string; canaux: string[]; aApplication: boolean } | null;
+  messages: MessageDto[];
+  peutEcrire: boolean;
+}
+
+export interface AnnonceDto {
+  id: string;
+  titre: string;
+  contenu: string;
+  cibleLibelle: string;
+  cibleType: 'etablissement' | 'cycle' | 'niveau' | 'classe';
+  auteur: string;
+  creeLe: string;
+  programmeeLe?: string;
+  envoyeeLe?: string;
+  statut: 'brouillon' | 'programmee' | 'envoyee';
+  destinataires: number;
+  lus: number;
+  action?: { type: string; libelle: string; echeance?: string; oui: number; non: number; sansReponse: number };
+  peutGerer: boolean;
+}
+
+export interface ModeleMessageDto {
+  id: string;
+  titre: string;
+  contenu: string;
+}
+
+export interface CiblesAnnonceDto {
+  cycles: { code: CycleCode; libelle: string }[];
+  niveaux: { id: string; libelle: string; cycle: CycleCode }[];
+  classes: { id: string; libelle: string; cycle: CycleCode }[];
+  etablissementPossible: boolean;
+}
