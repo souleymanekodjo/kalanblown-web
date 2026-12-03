@@ -616,4 +616,80 @@ describe('faux backend', () => {
       expect(appeler('POST', `/api/calendrier/evenements/${prive}/rappel`, 'mb-keita', {}).status).toBe(409);
     });
   });
+  describe('équipe et accès', () => {
+    const nouveau = (o: object = {}) => ({ nom: 'Diallo', prenom: 'Fatoumata', telephone: '+223 70 22 84 61', fonctionId: 'fn-enseignant', perimetre: ['college'], ...o });
+
+    it("liste l'équipe pour la direction et refuse l'accès au secrétariat", () => {
+      const r = appeler('GET', '/api/equipe', 'mb-keita').body as { membres: unknown[]; resume: { total: number; invitations: string[] }; peutGerer: boolean };
+      expect(r.resume.total).toBe(28);
+      expect(r.peutGerer).toBe(true);
+      expect(appeler('GET', '/api/equipe', 'mb-sidibe').status).toBe(403);
+      const dc = appeler('GET', '/api/equipe', 'mb-konate').body as { peutGerer: boolean };
+      expect(dc.peutGerer).toBe(false);
+    });
+
+    it('ajoute un membre invité par SMS, un seul compte par numéro', () => {
+      const avant = db.envois.length;
+      expect(appeler('POST', '/api/equipe/membres', 'mb-keita', nouveau({ telephone: '123' })).status).toBe(422);
+      expect(appeler('POST', '/api/equipe/membres', 'mb-keita', nouveau({ perimetre: [] })).status).toBe(422);
+      const r = appeler('POST', '/api/equipe/membres', 'mb-keita', nouveau());
+      expect(r.status).toBe(201);
+      expect((r.body as { statut: string }).statut).toBe('invitation');
+      expect(db.envois.length).toBe(avant + 1);
+      expect(appeler('POST', '/api/equipe/membres', 'mb-keita', nouveau({ prenom: 'Autre' })).status).toBe(409);
+      expect(appeler('POST', '/api/equipe/membres', 'mb-konate', nouveau({ telephone: '+223 71 00 00 01' })).status).toBe(403);
+    });
+
+    it("ajuste les droits d'un membre : ajustement identique à la fonction ignoré, domaine sensible réservé", () => {
+      const ens = db.membres.find((m) => m.fonctionId === 'fn-enseignant' && m.perimetre.includes('college'))!;
+      const r = appeler('PUT', `/api/equipe/membres/${ens.id}`, 'mb-keita', { ajustements: [{ cycle: 'college', domaine: 'bulletins', niveau: 'gerer' }, { cycle: 'college', domaine: 'finances', niveau: 'aucun' }] });
+      expect(r.status).toBe(200);
+      expect(db.membres.find((m) => m.id === ens.id)!.ajustements.map((a) => a.domaine)).toEqual(['bulletins']);
+      expect(appeler('PUT', `/api/equipe/membres/${ens.id}`, 'mb-keita', { ajustements: [{ cycle: 'college', domaine: 'bulletins', niveau: 'tout' }] }).status).toBe(422);
+    });
+
+    it('protège la direction : pas de modification de soi, pas de suspension du dernier directeur', () => {
+      expect(appeler('PUT', '/api/equipe/membres/mb-keita', 'mb-keita', { perimetre: [] }).status).toBe(403);
+      expect(appeler('POST', '/api/equipe/membres/mb-keita/suspendre', 'mb-keita', {}).status).toBe(403);
+      const autre = db.membres.find((m) => m.fonctionId === 'fn-comptabilite')!;
+      expect(appeler('PUT', `/api/equipe/membres/${autre.id}`, 'mb-keita', { fonctionId: 'fn-direction' }).status).toBe(200);
+      // Deux directions : l'une peut suspendre l'autre, qui perd alors son accès.
+      expect(appeler('POST', '/api/equipe/membres/mb-keita/suspendre', autre.id, {}).status).toBe(201);
+      expect(appeler('GET', '/api/equipe', 'mb-keita').status).toBe(401);
+      // Reste une seule direction active : elle ne peut pas être rétrogradée.
+      const dirs = db.membres.filter((m) => m.fonctionId === 'fn-direction' && m.statut === 'actif');
+      expect(dirs.length).toBe(1);
+      expect(appeler('PUT', `/api/equipe/membres/${autre.id}`, autre.id, { fonctionId: 'fn-enseignant', perimetre: ['college'] }).status).toBe(403);
+    });
+
+    it('suspend puis rétablit un accès ; un compte suspendu ne peut plus se connecter', () => {
+      const ens = db.membres.find((m) => m.statut === 'actif' && m.fonctionId === 'fn-enseignant')!;
+      expect(appeler('POST', `/api/equipe/membres/${ens.id}/suspendre`, 'mb-keita', {}).status).toBe(201);
+      expect(appeler('POST', `/api/equipe/membres/${ens.id}/suspendre`, 'mb-keita', {}).status).toBe(409);
+      expect(appeler('POST', '/api/auth/connexion', null, { identifiant: ens.email, motDePasse: ens.motDePasse ?? 'kalanblown' }).status).toBe(403);
+      expect(appeler('POST', `/api/equipe/membres/${ens.id}/reactiver`, 'mb-keita', {}).status).toBe(201);
+    });
+
+    it('gère les fonctions : droits modifiables, Direction intouchable, suppression conditionnée', () => {
+      expect(appeler('PUT', '/api/equipe/fonctions/fn-surveillant', 'mb-konate', { droits: { finances: 'gerer' } }).status).toBe(403);
+      expect(appeler('PUT', '/api/equipe/fonctions/fn-direction', 'mb-keita', { droits: { finances: 'aucun' } }).status).toBe(409);
+      expect(appeler('PUT', '/api/equipe/fonctions/fn-surveillant', 'mb-keita', { droits: { finances: 'maximum' } }).status).toBe(422);
+      expect(appeler('PUT', '/api/equipe/fonctions/fn-surveillant', 'mb-keita', { droits: { communication: 'consulter' } }).status).toBe(200);
+      const c = appeler('POST', '/api/equipe/fonctions', 'mb-keita', { libelle: 'Bibliothécaire', copieDe: 'fn-surveillant' });
+      expect(c.status).toBe(201);
+      const id = (c.body as { id: string }).id;
+      expect(appeler('DELETE', '/api/equipe/fonctions/fn-surveillant', 'mb-keita').status).toBe(409);
+      expect(appeler('DELETE', `/api/equipe/fonctions/${id}`, 'mb-keita').status).toBe(200);
+    });
+
+    it("renvoie l'invitation et expose la fiche d'un membre avec sa matrice de droits", () => {
+      const inv = db.membres.find((m) => m.statut === 'invitation')!;
+      expect(appeler('POST', `/api/equipe/membres/${inv.id}/invitation`, 'mb-keita', {}).status).toBe(201);
+      const ens = db.membres.find((m) => m.fonctionId === 'fn-enseignant')!;
+      const f = appeler('GET', `/api/equipe/membres/${ens.id}`, 'mb-keita').body as { matrice: { cycles: unknown[] }[]; classes: unknown[] };
+      expect(f.matrice.length).toBe(11);
+      expect(f.classes.length).toBeGreaterThan(0);
+      expect((appeler('GET', '/api/equipe/audit', 'mb-keita').body as unknown[]).length).toBeGreaterThan(5);
+    });
+  });
 });

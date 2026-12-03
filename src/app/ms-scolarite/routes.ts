@@ -134,6 +134,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/calendrier/calendrier').then((m) => m.Calendrier),
       },
       {
+        path: 'equipe',
+        data: { titre: 'Équipe et accès' },
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/equipe/cadre-equipe').then((m) => m.CadreEquipe),
+            children: [
+              { path: '', pathMatch: 'full', loadComponent: () => import('./features/equipe/membres').then((m) => m.EquipeMembres) },
+              { path: 'fonctions', data: { titre: 'Fonctions et droits' }, loadComponent: () => import('./features/equipe/fonctions').then((m) => m.EquipeFonctions) },
+              { path: 'audit', data: { titre: "Journal d'audit" }, loadComponent: () => import('./features/equipe/audit').then((m) => m.EquipeAudit) },
+            ],
+          },
+          { path: 'membres/:id', data: { titre: 'Fiche membre' }, loadComponent: () => import('./features/equipe/fiche-membre').then((m) => m.FicheMembre) },
+        ],
+      },
+      {
         path: 'parametres',
         data: { titre: 'Paramètres' },
         loadComponent: () => import('./features/parametres/cadre-parametres').then((m) => m.CadreParametres),

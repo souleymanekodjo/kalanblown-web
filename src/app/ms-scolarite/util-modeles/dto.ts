@@ -933,3 +933,61 @@ export interface CalendrierDto {
   evenements: EvenementDto[];
   cyclesGerables: CycleCode[];
 }
+
+// ---------------------------------------------------------------- Équipe et accès (SFD § 4 et § 5.17)
+export interface MembreListeDto {
+  id: string;
+  nom: string;
+  prenom: string;
+  fonctionId: string;
+  fonctionLibelle: string;
+  typeFonction: 'globale' | 'cycle';
+  perimetre: CycleCode[];
+  acces: string;
+  derniereConnexion?: string;
+  statut: 'actif' | 'invitation' | 'suspendu';
+  ajustements: number;
+  invitationEnvoyeeLe?: string;
+}
+
+export interface EquipeDto {
+  membres: MembreListeDto[];
+  resume: { total: number; globales: number; plusieursCycles: number; invitations: string[] };
+  peutGerer: boolean;
+  peutFonctions: boolean;
+}
+
+export interface FonctionDto {
+  id: string;
+  libelle: string;
+  type: 'globale' | 'cycle';
+  droits: Record<string, 'aucun' | 'consulter' | 'gerer'>;
+  permissions: string[];
+  systeme: boolean;
+  nbMembres: number;
+}
+
+export interface EntreeAuditDto {
+  id: string;
+  dateHeure: string;
+  membre: string;
+  action: string;
+  objet: string;
+  ancien?: string;
+  nouveau?: string;
+}
+
+export interface FicheMembreDto {
+  membre: MembreListeDto & { telephone: string; email?: string; creeLe: string };
+  fonction: FonctionDto;
+  cycles: CycleCode[];
+  matrice: { domaine: string; libelle: string; cycles: { cycle: CycleCode; niveau: 'aucun' | 'consulter' | 'gerer'; ajuste: boolean }[] }[];
+  permissions: { code: string; libelle: string; actif: boolean; origine: 'fonction' | 'ajout' | 'retrait' | 'aucune' }[];
+  ajustements: { cycle: string; domaine: string; libelle: string; niveau: 'aucun' | 'consulter' | 'gerer'; auteur: string; date: string }[];
+  classes: { libelle: string; cycle: CycleCode; role: string; matiere?: string }[];
+  espaces: string[];
+  activite: EntreeAuditDto[];
+  peutModifier: boolean;
+  estMoi: boolean;
+  dernierDirection: boolean;
+}
