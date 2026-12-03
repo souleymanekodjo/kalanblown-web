@@ -14,6 +14,34 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
       {
+        path: 'eleves',
+        data: { titre: 'Élèves et familles' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/eleves/liste-eleves').then((m) => m.ListeEleves) },
+          {
+            path: ':id',
+            loadComponent: () => import('./features/eleve-fiche/fiche-eleve').then((m) => m.FicheEleveCadre),
+            children: [
+              { path: '', pathMatch: 'full', loadComponent: () => import('./features/eleve-fiche/vue-ensemble').then((m) => m.VueEnsemble) },
+              { path: 'documents', loadComponent: () => import('./features/eleve-fiche/documents').then((m) => m.OngletDocuments) },
+              { path: 'historique', loadComponent: () => import('./features/eleve-fiche/historique').then((m) => m.OngletHistorique) },
+              { path: 'presence', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+              { path: 'scolarite', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+              { path: 'finances', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+              { path: 'communication', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+            ],
+          },
+        ],
+      },
+      {
+        path: 'classes',
+        data: { titre: 'Classes' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/classes/liste-classes').then((m) => m.ListeClasses) },
+          { path: ':id', loadComponent: () => import('./features/classes/detail-classe').then((m) => m.DetailClasse) },
+        ],
+      },
+      {
         path: 'tableau-de-bord',
         data: { titre: 'Tableau de bord' },
         loadComponent: () => import('./features/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBord),

@@ -65,4 +65,48 @@ describe('faux backend', () => {
     expect(db.maintenant).toBe('2026-11-25T10:00');
     expect(appeler('PUT', '/api/demo/horloge', 'mb-keita', { maintenant: 'hier' }).status).toBe(422);
   });
+
+  describe('élèves et classes', () => {
+    const aicha = () => {
+      const ins = db.inscriptions.filter((i) => i.classeId === 'cls-p2b' && i.active).map((i) => db.eleves.find((e) => e.id === i.eleveId)!);
+      return ins.find((e) => e.prenom === 'Aïcha' && e.nom === 'Traoré')!;
+    };
+
+    it('liste 486 élèves pour la direction, bornée au périmètre pour un directeur de cycle', () => {
+      expect((appeler('GET', '/api/eleves', 'mb-keita').body as unknown[]).length).toBe(486);
+      const konate = db.membres.find((m) => m.id === 'mb-konate');
+      expect(konate).toBeTruthy();
+      const liste = appeler('GET', '/api/eleves', 'mb-konate').body as { cycle: string }[];
+      expect(liste.length).toBeGreaterThan(0);
+      expect(new Set(liste.map((e) => e.cycle))).toEqual(new Set(['primaire']));
+    });
+
+    it('refuse la fiche d\'un élève hors périmètre avec un message explicite (403)', () => {
+      const hors = db.inscriptions.find((i) => db.classes.find((c) => c.id === i.classeId)!.cycle === 'lycee')!;
+      const r = appeler('GET', `/api/eleves/${hors.eleveId}`, 'mb-konate');
+      expect(r.status).toBe(403);
+      expect((r.body as { message: string }).message).toMatch(/accès|droit|périmètre/i);
+    });
+
+    it("calcule le cas de contrôle du SFD : Aïcha Traoré, 14,12 de moyenne", () => {
+      const r = appeler('GET', `/api/eleves/${aicha().id}`, 'mb-keita');
+      expect(r.status).toBe(200);
+      const f = r.body as { resultats: { moyenne: number; rang: string }; presence: { taux: number | null }; finances: unknown[] };
+      expect(f.resultats.moyenne).toBe(14.12);
+      expect(f.finances.length).toBeGreaterThan(0);
+      expect(f.presence.taux).not.toBeNull();
+    });
+
+    it('change de classe avec motif obligatoire, dans le même niveau seulement', () => {
+      const e = aicha();
+      expect(appeler('POST', `/api/eleves/${e.id}/changer-classe`, 'mb-keita', { classeId: 'cls-p2b', motif: '' }).status).toBe(422);
+      expect(appeler('POST', `/api/eleves/${e.id}/changer-classe`, 'mb-keita', { classeId: 'cls-p3a', motif: 'Test' }).status).toBe(422);
+    });
+
+    it('liste les 18 classes avec leur effectif et leur statut', () => {
+      const l = appeler('GET', '/api/classes', 'mb-keita').body as { effectif: number; statut: string }[];
+      expect(l).toHaveLength(18);
+      expect(l.reduce((s, c) => s + c.effectif, 0)).toBe(486);
+    });
+  });
 });

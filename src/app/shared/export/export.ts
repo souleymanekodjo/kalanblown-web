@@ -49,6 +49,14 @@ export function telechargerJson(nomFichier: string, donnees: unknown): void {
   telecharger(JSON.stringify(donnees, null, 2), nomFichier, 'application/json');
 }
 
-export function imprimer(): void {
+/** Imprime la page, ou seulement la zone marquée `.zone-impression` (reçu, attestation, bulletin). */
+export function imprimer(zoneSeule = false): void {
+  if (!zoneSeule) return window.print();
+  document.body.classList.add('impression-seule');
+  const retirer = () => {
+    document.body.classList.remove('impression-seule');
+    window.removeEventListener('afterprint', retirer);
+  };
+  window.addEventListener('afterprint', retirer);
   window.print();
 }

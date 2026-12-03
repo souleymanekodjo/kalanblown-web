@@ -175,3 +175,19 @@ export const STATUTS_ETABLISSEMENT = {
 } as const;
 
 export const JOURS = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'] as const;
+
+export const STATUTS_DOSSIER: Record<string, LibelleTon> = {
+  ok: { libelle: 'Inscrit', ton: 'succes' },
+  incomplet: { libelle: 'Dossier incomplet', ton: 'alerte' },
+  nouveau: { libelle: 'Nouveau', ton: 'info' },
+  impaye: { libelle: 'Impayé', ton: 'danger' },
+  sorti: { libelle: 'Sorti', ton: 'neutre' },
+  archive: { libelle: 'Archivé', ton: 'neutre' },
+};
+
+export const STATUTS_CLASSE: Record<string, LibelleTon> = {
+  ouverte: { libelle: 'Ouverte', ton: 'succes' },
+  presque_complete: { libelle: 'Presque complète', ton: 'alerte' },
+  complete: { libelle: 'Complète', ton: 'danger' },
+  depassee: { libelle: 'Capacité dépassée', ton: 'danger' },
+};

@@ -64,3 +64,105 @@ export interface CompteDemoDto {
   email: string;
   fonction: string;
 }
+
+// ---------------------------------------------------------------- Élèves
+export type StatutDossier = 'ok' | 'incomplet' | 'nouveau' | 'impaye' | 'sorti' | 'archive';
+
+export interface EleveListeDto {
+  id: string;
+  matricule: string;
+  nom: string;
+  prenom: string;
+  sexe: 'F' | 'M';
+  dateNaissance: string;
+  classeId: string | null;
+  classeNom: string;
+  cycle: CycleCode | null;
+  niveauNom: string;
+  parentNom: string;
+  parentTel: string;
+  statut: StatutDossier;
+  soldeDu: number;
+}
+
+export interface ResponsableFicheDto {
+  id: string;
+  nom: string;
+  prenom: string;
+  lien: string;
+  telephone: string;
+  whatsapp?: string;
+  email?: string;
+  profession?: string;
+  canaux: string[];
+  aApplication: boolean;
+  principal: boolean;
+  payeur: boolean;
+}
+
+export interface ActiviteDto {
+  id: string;
+  date: string;
+  titre: string;
+  detail: string;
+  categorie: 'scolarite' | 'presence' | 'finances' | 'documents' | 'communication';
+}
+
+export interface LigneFinanceFiche {
+  id: string;
+  libelle: string;
+  echeance: string;
+  montant: number;
+  remise: number;
+  paye: number;
+  reste: number;
+  statut: 'a_venir' | 'a_payer' | 'paye' | 'partiel' | 'en_retard';
+}
+
+export interface FicheEleveDto {
+  eleve: import('./modeles').Eleve;
+  classe: import('./modeles').Classe | null;
+  statut: StatutDossier;
+  responsables: ResponsableFicheDto[];
+  documents: (import('./modeles').DocumentEleve & { statut: 'valide' | 'expire_bientot' | 'expire' })[];
+  piecesManquantes: string[];
+  presence: {
+    depuis: string;
+    taux: number | null;
+    absencesJustifiees: { date: string; motif?: string }[];
+    absencesNonJustifiees: number;
+    retards: { date: string; justifie: boolean }[];
+    aujourdhui: 'present' | 'absent' | 'retard' | 'non_appele';
+    heureArrivee?: string;
+  };
+  resultats: {
+    periode: string;
+    moyenne: number | null;
+    provisoire: boolean;
+    rang: string;
+    effectif: number;
+    moyenneClasse: number | null;
+    pointFort?: { matiereId: string; moyenne: number };
+    aRenforcer?: { matiereId: string; moyenne: number };
+  } | null;
+  finances: LigneFinanceFiche[];
+  soldeDu: number;
+  activites: ActiviteDto[];
+}
+
+export interface ClasseDto {
+  id: string;
+  nom: string;
+  cycle: CycleCode;
+  niveauId: string;
+  niveauNom: string;
+  effectif: number;
+  filles: number;
+  garcons: number;
+  capacite: number;
+  titulaireId?: string;
+  titulaireNom: string;
+  salleNom: string;
+  examen: string;
+  statut: 'ouverte' | 'presque_complete' | 'complete' | 'depassee';
+}

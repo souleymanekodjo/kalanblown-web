@@ -4,6 +4,20 @@
   margin: 12mm;
 }
 @media print {
+  body.impression-seule * {
+    visibility: hidden;
+  }
+  body.impression-seule .zone-impression,
+  body.impression-seule .zone-impression * {
+    visibility: visible;
+  }
+  body.impression-seule .zone-impression {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: var(--kb-blanc);
+  }
   body {
     background: var(--kb-blanc);
   }

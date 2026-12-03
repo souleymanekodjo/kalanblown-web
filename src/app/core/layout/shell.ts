@@ -108,7 +108,7 @@ export class Shell {
     let cumul = '';
     while (r) {
       cumul += r.url.map((s) => '/' + s.path).join('');
-      const titre = r.data['titre'] as string | undefined;
+      const titre = r.routeConfig?.data?.['titre'] as string | undefined;
       if (titre) m.push({ libelle: titre, lien: cumul });
       r = r.firstChild;
     }
