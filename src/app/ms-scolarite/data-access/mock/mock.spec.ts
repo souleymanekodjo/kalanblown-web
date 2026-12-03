@@ -244,4 +244,54 @@ describe('faux backend', () => {
       expect(comptable.presencesVisibles).toBe(false);
     });
   });
+
+  describe('notes et bulletins', () => {
+    it("retrouve la moyenne de contrôle d'Aïcha Traoré (14,12) sur son bulletin", () => {
+      const b = appeler('GET', '/api/bulletins/eleve/el-0163', 'mb-keita');
+      expect(b.status).toBe(200);
+      const bul = b.body as { moyenne: number; lignes: unknown[]; classe: { nom: string } };
+      expect(bul.moyenne).toBe(14.12);
+      expect(bul.lignes).toHaveLength(8);
+      expect(bul.classe.nom).toBe('2e année B');
+    });
+
+    it('liste les classes avec leur étape de circuit (3 à valider)', () => {
+      const l = appeler('GET', '/api/bulletins?espace=global', 'mb-keita').body as { lignes: { etape: number }[] };
+      expect(l.lignes.filter((x) => x.etape === 3)).toHaveLength(3);
+    });
+
+    it('refuse la validation tant que des compositions manquent, puis accepte avec une exception de la direction', () => {
+      const bloque = appeler('POST', '/api/bulletins/classe/cls-p3a/etape', 'mb-keita', { periodeId: 'per-t1', sens: 'avancer' });
+      expect(bloque.status).toBe(409);
+      const d = appeler('GET', '/api/bulletins/classe/cls-p3a?periodeId=per-t1', 'mb-keita').body as { eleves: { eleveId: string; bloques: { matiereId: string }[] }[] };
+      for (const e of d.eleves) for (const m of e.bloques) expect(appeler('POST', '/api/bulletins/classe/cls-p3a/exception', 'mb-keita', { periodeId: 'per-t1', eleveId: e.eleveId, matiereId: m.matiereId, motif: 'Absence justifiée à la composition' }).status).toBe(201);
+    });
+
+    it('valide un bulletin au conseil : verrouille les notes, puis refuse la modification', () => {
+      const bloque = appeler('GET', '/api/bulletins/classe/cls-p3a?periodeId=per-t1', 'mb-keita').body as { eleves: { eleveId: string; bloques: { matiereId: string }[] }[] };
+      for (const e of bloque.eleves) for (const m of e.bloques) appeler('POST', '/api/bulletins/classe/cls-p3a/exception', 'mb-keita', { periodeId: 'per-t1', eleveId: e.eleveId, matiereId: m.matiereId, motif: 'Absence justifiée' });
+      const r = appeler('POST', '/api/bulletins/classe/cls-p3a/etape', 'mb-keita', { periodeId: 'per-t1', sens: 'avancer' });
+      expect(r.status).toBe(201);
+      expect((r.body as { etape: number }).etape).toBe(4);
+      expect(db.saisies.filter((s) => s.classeId === 'cls-p3a' && s.periodeId === 'per-t1').every((s) => s.statut === 'verrouillee')).toBe(true);
+      const g = appeler('GET', '/api/notes/grille?classeId=cls-p3a&periodeId=per-t1', 'mb-keita').body as { matiereId: string; evaluations: { id: string }[]; lignes: { eleveId: string }[] };
+      const put = appeler('PUT', '/api/notes/grille', 'mb-kone', { classeId: 'cls-p3a', matiereId: g.matiereId, periodeId: 'per-t1', notes: [{ evaluationId: g.evaluations[0].id, eleveId: g.lignes[0].eleveId, valeur: 12 }] });
+      expect(put.status).toBe(403);
+    });
+
+    it('exige un motif pour revenir en arrière et réserve la validation à la direction', () => {
+      expect(appeler('POST', '/api/bulletins/classe/cls-p3a/etape', 'mb-keita', { periodeId: 'per-t1', sens: 'reculer' }).status).toBe(422);
+      const enseignant = db.membres.find((m) => m.fonctionId === 'fn-enseignant')!;
+      expect(appeler('POST', '/api/bulletins/classe/cls-p3a/etape', enseignant.id, { periodeId: 'per-t1', sens: 'avancer' }).status).toBe(403);
+    });
+
+    it('enregistre une note valide et refuse une note hors barème', () => {
+      const g = appeler('GET', '/api/notes/grille?classeId=cls-p2b&periodeId=per-t1', 'mb-keita').body as { matiereId: string; evaluations: { id: string; bareme: number }[]; lignes: { eleveId: string }[] };
+      const base = { classeId: 'cls-p2b', matiereId: g.matiereId, periodeId: 'per-t1' };
+      const ev = g.evaluations.find((e) => e.id)!;
+      expect(appeler('PUT', '/api/notes/grille', 'mb-keita', { ...base, notes: [{ evaluationId: ev.id, eleveId: g.lignes[0].eleveId, valeur: ev.bareme + 5 }] }).status).toBe(422);
+      const ok = appeler('PUT', '/api/notes/grille', 'mb-keita', { ...base, notes: [{ evaluationId: ev.id, eleveId: g.lignes[0].eleveId, valeur: ev.bareme / 2 }] });
+      expect([200, 201]).toContain(ok.status);
+    });
+  });
 });

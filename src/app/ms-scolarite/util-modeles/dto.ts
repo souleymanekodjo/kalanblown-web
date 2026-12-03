@@ -357,3 +357,168 @@ export interface DashboardDto {
   absencesAJustifier: number;
   retardsAJustifier: number;
 }
+
+// ---------------------------------------------------------------- Notes et bulletins (§ 5.8, § 5.9)
+export type EtapeCircuit = 1 | 2 | 3 | 4 | 5;
+
+export interface PeriodeDto {
+  id: string;
+  libelle: string;
+  clotureNotes: string;
+  conseil: string;
+  remiseBulletins: string;
+}
+
+export interface LigneBulletinsClasseDto {
+  classeId: string;
+  nom: string;
+  cycle: CycleCode;
+  titulaireNom: string;
+  effectif: number;
+  matieresValidees: number;
+  matieresTotal: number;
+  pourcentNotes: number;
+  etape: EtapeCircuit;
+  moyenneClasse: number | null;
+  bulletinsPrets: number;
+  dateConseil?: string;
+}
+
+export interface BulletinsListeDto {
+  periode: PeriodeDto;
+  periodes: PeriodeDto[];
+  lignes: LigneBulletinsClasseDto[];
+}
+
+export interface MatiereCircuitDto {
+  matiereId: string;
+  nom: string;
+  coefficient: number;
+  statut: 'brouillon' | 'validee' | 'verrouillee';
+  enseignant: string;
+  saisies: number;
+  attendues: number;
+}
+
+export interface EleveCircuitDto {
+  eleveId: string;
+  numero: number;
+  nom: string;
+  moyenne: number | null;
+  rang: string;
+  mention: string;
+  bloque: boolean;
+  bloques: { matiereId: string; matiere: string; raison: string }[];
+}
+
+export interface DetailBulletinsClasseDto {
+  periode: PeriodeDto;
+  classeId: string;
+  classeNom: string;
+  cycle: CycleCode;
+  titulaireNom: string;
+  etape: EtapeCircuit;
+  dateConseil?: string;
+  historique: { date: string; etape: EtapeCircuit; auteur: string; commentaire?: string }[];
+  matieres: MatiereCircuitDto[];
+  eleves: EleveCircuitDto[];
+  moyenneClasse: number | null;
+  plusForte: number | null;
+  plusFaible: number | null;
+  tauxReussite: number | null;
+  peutAvancer: boolean;
+  peutReculer: boolean;
+  blocage?: string;
+}
+
+export interface LigneBulletinDto {
+  matiere: string;
+  coefficient: number;
+  moyenneClasseEleve: number | null;
+  composition: number | null;
+  moyenne: number | null;
+  points: number | null;
+  moyenneClasse: number | null;
+  appreciation: string;
+  etat: 'ok' | 'bloque' | 'vide';
+}
+
+export interface BulletinDto {
+  periode: PeriodeDto;
+  anneeLibelle: string;
+  etablissement: { nom: string; commune: string; quartier: string; ae: string; cap: string };
+  eleve: { id: string; nom: string; prenom: string; matricule: string; dateNaissance: string; lieuNaissance: string; redoublant: boolean };
+  classe: { id: string; nom: string; cycle: CycleCode; effectif: number; titulaire: string };
+  lignes: LigneBulletinDto[];
+  totalCoefficients: number;
+  totalPoints: number;
+  moyenne: number | null;
+  rang: string;
+  moyenneClasse: number | null;
+  plusForte: number | null;
+  plusFaible: number | null;
+  assiduite: { justifiees: number; nonJustifiees: number; retards: number };
+  etape: EtapeCircuit;
+  dateConseil?: string;
+  dateRemise: string;
+  mentionConseil: string;
+  mentionProposee: string;
+  appreciationGenerale: string;
+  appreciationConseil: string;
+  directeur: string;
+  peutModifier: boolean;
+  /** Matières encore sans moyenne (bloquées) pour afficher l'alerte. */
+  matieresBloquees: string[];
+}
+
+export interface EvaluationGrilleDto {
+  id: string;
+  libelle: string;
+  type: 'devoir' | 'interrogation' | 'composition';
+  bareme: number;
+  coefficient: number;
+}
+
+export interface LigneGrilleDto {
+  eleveId: string;
+  numero: number;
+  nom: string;
+  notes: Record<string, { valeur: number | null; absent: boolean }>;
+  moyenneClasse: number | null;
+  composition: number | null;
+  moyenne: number | null;
+  etat: 'ok' | 'bloque' | 'vide';
+  appreciation: string;
+}
+
+export interface GrilleNotesDto {
+  periode: PeriodeDto;
+  classeId: string;
+  classeNom: string;
+  cycle: CycleCode;
+  matiereId: string;
+  matiereNom: string;
+  coefficient: number;
+  formule: string;
+  statut: 'brouillon' | 'validee' | 'verrouillee';
+  evaluations: EvaluationGrilleDto[];
+  lignes: LigneGrilleDto[];
+  moyenneClasse: number | null;
+  nbSup10: number;
+  plusForte: number | null;
+  plusFaible: number | null;
+  compositionsSaisies: number;
+  modifiable: boolean;
+  matieres: { id: string; nom: string }[];
+}
+
+export interface LigneScolariteDto {
+  matiere: string;
+  coefficient: number;
+  moyenneClasseEleve: number | null;
+  composition: number | null;
+  moyenne: number | null;
+  points: number | null;
+  moyenneClasse: number | null;
+  appreciation: string;
+}

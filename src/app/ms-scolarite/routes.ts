@@ -26,7 +26,7 @@ export const routes: Routes = [
               { path: 'documents', loadComponent: () => import('./features/eleve-fiche/documents').then((m) => m.OngletDocuments) },
               { path: 'historique', loadComponent: () => import('./features/eleve-fiche/historique').then((m) => m.OngletHistorique) },
               { path: 'presence', loadComponent: () => import('./features/eleve-fiche/presence').then((m) => m.OngletPresence) },
-              { path: 'scolarite', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
+              { path: 'scolarite', loadComponent: () => import('./features/eleve-fiche/scolarite').then((m) => m.OngletScolarite) },
               { path: 'finances', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
               { path: 'communication', loadComponent: () => import('./features/eleve-fiche/onglet-a-venir').then((m) => m.OngletAVenir) },
             ],
@@ -55,6 +55,23 @@ export const routes: Routes = [
           { path: 'appel/:classeId', data: { titre: 'Appel' }, loadComponent: () => import('./features/presences/appel').then((m) => m.Appel) },
           { path: 'justifications', data: { titre: 'Justificatifs reçus', filtre: 'justifications' }, loadComponent: () => import('./features/presences/absences').then((m) => m.Absences) },
           { path: 'absences', data: { titre: 'Absences à justifier' }, loadComponent: () => import('./features/presences/absences').then((m) => m.Absences) },
+        ],
+      },
+      {
+        path: 'bulletins',
+        data: { titre: 'Bulletins' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/bulletins/liste-bulletins').then((m) => m.ListeBulletins) },
+          { path: ':classeId', data: { titre: 'Circuit de la classe' }, loadComponent: () => import('./features/bulletins/circuit-classe').then((m) => m.CircuitClasse) },
+          { path: ':classeId/:eleveId', data: { titre: 'Bulletin' }, loadComponent: () => import('./features/bulletins/apercu-bulletin').then((m) => m.ApercuBulletin) },
+        ],
+      },
+      {
+        path: 'notes',
+        data: { titre: 'Saisie des notes' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/notes/accueil-notes').then((m) => m.AccueilNotes) },
+          { path: ':classeId/:matiereId', data: { titre: 'Grille de notes' }, loadComponent: () => import('./features/notes/saisie-notes').then((m) => m.SaisieNotes) },
         ],
       },
       {

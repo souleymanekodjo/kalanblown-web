@@ -1,5 +1,7 @@
 import { enregistrer } from '../routeur';
 import { ROUTES_ADMISSIONS } from './admissions';
+import { ROUTES_BULLETINS } from './bulletins';
+import { ROUTES_NOTES } from './notes';
 import { ROUTES_AUTH } from './auth';
 import { ROUTES_DASHBOARD } from './dashboard';
 import { ROUTES_DEMO } from './demo';
@@ -22,4 +24,6 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_ADMISSIONS);
   enregistrer(ROUTES_PRESENCES);
   enregistrer(ROUTES_DASHBOARD);
+  enregistrer(ROUTES_NOTES);
+  enregistrer(ROUTES_BULLETINS);
 }
