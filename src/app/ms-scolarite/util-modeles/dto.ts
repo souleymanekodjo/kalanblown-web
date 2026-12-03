@@ -909,3 +909,27 @@ export interface CiblesAnnonceDto {
   classes: { id: string; libelle: string; cycle: CycleCode }[];
   etablissementPossible: boolean;
 }
+
+// ---------------------------------------------------------------- Calendrier (SFD § 5.15)
+export interface EvenementDto {
+  id: string;
+  titre: string;
+  debut: string;
+  fin?: string;
+  journee: boolean;
+  type: 'periode' | 'cloture' | 'conseil' | 'bulletins' | 'echeance' | 'vacances' | 'reunion' | 'sortie' | 'examen' | 'autre';
+  cycles: CycleCode[];
+  classes: string[];
+  visibleFamilles: boolean;
+  rappel: 'aucun' | 'j-1' | 'j-2' | 'j-7';
+  auto: boolean;
+  peutGerer: boolean;
+}
+
+export interface CalendrierDto {
+  anneeLibelle: string;
+  rentree: string;
+  fin: string;
+  evenements: EvenementDto[];
+  cyclesGerables: CycleCode[];
+}

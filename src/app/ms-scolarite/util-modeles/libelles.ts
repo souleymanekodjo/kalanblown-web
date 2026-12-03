@@ -14,6 +14,7 @@ import {
   StatutSaisie,
   TypeDocument,
   TypeEvaluation,
+  TypeEvenement,
   TypeFrais,
 } from './modeles';
 import { StatutMembre } from './acces';
@@ -190,4 +191,17 @@ export const STATUTS_CLASSE: Record<string, LibelleTon> = {
   presque_complete: { libelle: 'Presque complète', ton: 'alerte' },
   complete: { libelle: 'Complète', ton: 'danger' },
   depassee: { libelle: 'Capacité dépassée', ton: 'danger' },
+};
+
+export const TYPES_EVENEMENT: Record<TypeEvenement, LibelleTon> = {
+  periode: { libelle: 'Période', ton: 'primaire' },
+  cloture: { libelle: 'Clôture des notes', ton: 'alerte' },
+  conseil: { libelle: 'Conseil de classe', ton: 'info' },
+  bulletins: { libelle: 'Bulletins', ton: 'primaire' },
+  echeance: { libelle: 'Échéance', ton: 'alerte' },
+  vacances: { libelle: 'Vacances', ton: 'neutre' },
+  reunion: { libelle: 'Réunion', ton: 'info' },
+  sortie: { libelle: 'Sortie', ton: 'succes' },
+  examen: { libelle: 'Examen', ton: 'danger' },
+  autre: { libelle: 'Autre', ton: 'neutre' },
 };

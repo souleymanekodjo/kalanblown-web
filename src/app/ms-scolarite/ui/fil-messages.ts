@@ -24,7 +24,7 @@ const CANAUX = { app: 'Application', whatsapp: 'WhatsApp', sms: 'SMS' } as const
     .b { max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
     .b .m { display: block; font-size: 11.5px; color: var(--kb-texte-3); margin-top: 4px; }
     .b.ecole { align-self: flex-end; background: var(--kb-primaire-doux); border-bottom-right-radius: 4px; }
-    .b.famille { align-self: flex-start; background: var(--kb-fond-2, var(--kb-survol-ligne)); border-bottom-left-radius: 4px; }
+    .b.famille { align-self: flex-start; background: var(--kb-neutre-doux); border-bottom-left-radius: 4px; }
     .pj { display: inline-block; margin-top: 4px; font-size: 12px; border: 1px solid var(--kb-bord); border-radius: 8px; padding: 2px 8px; }
     .composer { border-top: 1px solid var(--kb-separateur); margin-top: 10px; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     textarea.inp { width: 100%; box-sizing: border-box; min-height: 64px; }

@@ -574,4 +574,46 @@ describe('faux backend', () => {
       expect(c.cycles.map((x) => x.code)).toEqual(['primaire']);
     });
   });
+  describe('calendrier', () => {
+    const corps = (o: object = {}) => ({ titre: 'Fête de l\'école', type: 'reunion', debut: '2026-12-12', journee: true, cycles: ['primaire'], visibleFamilles: true, rappel: 'j-1', ...o });
+
+    it("liste les événements de l'année, limités aux cycles visibles", () => {
+      const tout = appeler('GET', '/api/calendrier?espace=global', 'mb-keita').body as { evenements: { cycles: string[] }[]; rentree: string };
+      expect(tout.evenements.length).toBeGreaterThan(20);
+      expect(tout.rentree).toBeTruthy();
+      const creche = appeler('GET', '/api/calendrier?espace=creche', 'mb-keita').body as { evenements: { cycles: string[] }[] };
+      expect(creche.evenements.every((e) => e.cycles.includes('creche'))).toBe(true);
+      expect(creche.evenements.length).toBeLessThan(tout.evenements.length);
+    });
+
+    it('crée, modifie et supprime un événement avec validation', () => {
+      expect(appeler('POST', '/api/calendrier/evenements', 'mb-keita', corps({ titre: ' ' })).status).toBe(422);
+      expect(appeler('POST', '/api/calendrier/evenements', 'mb-keita', corps({ cycles: [] })).status).toBe(422);
+      expect(appeler('POST', '/api/calendrier/evenements', 'mb-keita', corps({ fin: '2026-12-01' })).status).toBe(422);
+      const r = appeler('POST', '/api/calendrier/evenements', 'mb-keita', corps());
+      expect(r.status).toBe(201);
+      const id = (r.body as { id: string }).id;
+      expect(appeler('PUT', `/api/calendrier/evenements/${id}`, 'mb-keita', corps({ titre: 'Kermesse' })).status).toBe(200);
+      expect(db.evenements.find((e) => e.id === id)!.titre).toBe('Kermesse');
+      expect(appeler('DELETE', `/api/calendrier/evenements/${id}`, 'mb-keita').status).toBe(200);
+      expect(db.evenements.some((e) => e.id === id)).toBe(false);
+    });
+
+    it('protège les événements générés par les périodes et limite chaque fonction à ses cycles', () => {
+      const auto = db.evenements.find((e) => e.auto)!;
+      expect(appeler('DELETE', `/api/calendrier/evenements/${auto.id}`, 'mb-keita').status).toBe(409);
+      expect(appeler('POST', '/api/calendrier/evenements', 'mb-konate', corps({ cycles: ['lycee'] })).status).toBe(403);
+      expect(appeler('POST', '/api/calendrier/evenements', 'mb-konate', corps()).status).toBe(201);
+    });
+
+    it('envoie un rappel aux familles pour un événement visible', () => {
+      const id = (appeler('POST', '/api/calendrier/evenements', 'mb-keita', corps()).body as { id: string }).id;
+      const avant = db.annonces.length;
+      const r = appeler('POST', `/api/calendrier/evenements/${id}/rappel`, 'mb-keita', {});
+      expect(r.status).toBe(201);
+      expect(db.annonces.length).toBe(avant + 1);
+      const prive = (appeler('POST', '/api/calendrier/evenements', 'mb-keita', corps({ visibleFamilles: false })).body as { id: string }).id;
+      expect(appeler('POST', `/api/calendrier/evenements/${prive}/rappel`, 'mb-keita', {}).status).toBe(409);
+    });
+  });
 });
