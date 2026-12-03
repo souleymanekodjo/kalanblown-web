@@ -37,7 +37,7 @@ const NOMS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
     .c strong { display: block; font-size: 13px; } .c span { color: var(--kb-texte-2); }
     .c.conflit { background: var(--kb-danger-doux); border-color: var(--kb-danger); } .c.conflit em { color: var(--kb-danger); font-style: normal; font-weight: 600; display: block; }
     .c.remp { background: var(--kb-alerte-doux); }
-    .barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; } .barre select.inp { width: auto; min-width: 200px; }
+    .barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; } .barre select.inp { width: auto; min-width: min(200px, 100%); }
     
     .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   `,

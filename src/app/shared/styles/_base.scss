@@ -926,3 +926,19 @@ dl.def {
   flex: none;
   scrollbar-width: thin;
 }
+
+// Les éléments masqués en position absolue (.sr-only) restent contenus dans la zone défilante.
+.dt-scroll,
+.mat,
+.zone,
+.card:has(> table) {
+  position: relative;
+}
+.ph > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.ph:has(+ .page.etroite) {
+  width: 100%;
+  max-width: calc(820px + 2 * var(--kb-gouttiere));
+}

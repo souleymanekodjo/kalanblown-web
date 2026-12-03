@@ -30,7 +30,9 @@ const ACTIONS: Record<StatutAdmission, { libelle: string; primaire?: boolean; mo
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .grille { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-    @media (max-width: 1000px) { .grille { grid-template-columns: 1fr; } }
+    .grille > * { min-width: 0; }
+    @media (max-width: 1000px) { .grille { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 600px) { dl.fiche { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } dl.fiche dd { margin-bottom: 8px !important; } .piece { flex-wrap: wrap; } }
     dl.fiche { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; } dl.fiche dt { color: var(--kb-texte-3); } dl.fiche dd { margin: 0; }
     .piece { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--kb-separateur); }
     .histo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }

@@ -15,7 +15,8 @@ import { PageHeader } from '@shared/ui/petits-composants';
     .sous a { padding: 9px 12px; border-radius: 10px; color: var(--kb-texte-2); text-decoration: none; font-size: 14px; }
     .sous a:hover { background: var(--kb-surface-2); }
     .sous a.on { background: var(--kb-primaire-doux); color: var(--kb-primaire); font-weight: 600; }
-    @media (max-width: 900px) { .corps { grid-template-columns: 1fr; } .sous { flex-direction: row; flex-wrap: wrap; position: static; } }
+    .corps > * { min-width: 0; }
+    @media (max-width: 900px) { .corps { grid-template-columns: minmax(0, 1fr); gap: 14px; } .sous { flex-direction: row; position: static; overflow-x: auto; padding-bottom: 4px; } .sous a { white-space: nowrap; } }
   `,
   template: `
     <kb-page-header titre="Paramètres" sousTitre="Organisation du préscolaire, du fondamental et du lycée selon le système malien" />

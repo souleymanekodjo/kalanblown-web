@@ -11,7 +11,7 @@ import { libelleCycle } from '../../util-modeles/cycles';
     <kb-page-header titre="Mon profil" sousTitre="Vos informations et votre périmètre d'accès" />
     <div class="page">
       <div class="card">
-        <dl style="display:grid;grid-template-columns:180px 1fr;gap:10px 16px;margin:0">
+        <dl class="def" style="margin:0">
           <dt>Nom</dt><dd>{{ u.membre()?.prenom }} {{ u.membre()?.nom }}</dd>
           <dt>Fonction</dt><dd>{{ u.fonction()?.libelle }}</dd>
           <dt>Périmètre</dt><dd>{{ perimetre() }}</dd>

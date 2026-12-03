@@ -26,7 +26,7 @@ const NIVEAUX: { v: NiveauDeveloppement; l: string }[] = [
     .niv button.en_cours.on { background: var(--kb-info-doux); color: var(--kb-info); font-weight: 600; }
     .niv button.a_renforcer.on { background: var(--kb-alerte-doux); color: var(--kb-alerte); font-weight: 600; }
     .niv button:disabled { cursor: default; }
-    .barre { display: flex; gap: 8px; align-items: center; } .barre select.inp { width: auto; min-width: 180px; }
+    .barre { display: flex; flex-wrap: wrap; max-width: 100%; gap: 8px; align-items: center; } .barre select.inp { width: auto; min-width: 180px; }
   `,
   template: `
     @if (d(); as d) {

@@ -21,7 +21,8 @@ const OPTIONS: { cle: MarquePresence; libelle: string; lettre: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .corps { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
-    @media (max-width: 1000px) { .corps { grid-template-columns: 1fr; } }
+    .corps > * { min-width: 0; }
+    @media (max-width: 1000px) { .corps { grid-template-columns: minmax(0, 1fr); } }
     .opt { display: inline-flex; border: 1px solid var(--kb-bord-fort); border-radius: var(--kb-rayon); overflow: hidden; }
     .opt button { height: 34px; padding: 0 14px; border: 0; border-left: 1px solid var(--kb-bord-fort); background: var(--kb-surface); font: inherit; font-size: 13px; color: var(--kb-texte-2); cursor: pointer; }
     .opt button:first-child { border-left: 0; }

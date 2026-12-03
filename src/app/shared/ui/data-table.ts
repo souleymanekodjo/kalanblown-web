@@ -166,6 +166,7 @@ interface EtatSauvegarde {
       font-weight: 600;
     }
     .scroll {
+      position: relative;
       overflow-x: auto;
     }
     table {

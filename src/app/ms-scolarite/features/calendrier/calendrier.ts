@@ -23,7 +23,7 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .nav { display: flex; align-items: center; gap: 8px; } .nav h2 { margin: 0 8px; min-width: 170px; }
+    .nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; } .nav h2 { margin: 0 8px; min-width: 170px; }
     .seg { display: inline-flex; border: 1px solid var(--kb-bord); border-radius: 10px; overflow: hidden; } .seg button { border: 0; background: var(--kb-surface); padding: 7px 14px; font: inherit; cursor: pointer; color: var(--kb-texte-2); } .seg button.on { background: var(--kb-primaire-doux); color: var(--kb-primaire); font-weight: 600; }
     .filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .filtres button { border: 1px solid var(--kb-bord); background: var(--kb-surface); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--kb-texte-2); } .filtres button.on { background: var(--kb-primaire-doux); border-color: var(--kb-primaire); color: var(--kb-primaire); font-weight: 600; }
@@ -37,8 +37,8 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
     .sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .sem .jour { border: 1px solid var(--kb-bord); border-radius: 12px; min-height: 200px; }
     .liste h3 { margin: 16px 0 6px; font-size: 14px; } .li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--kb-separateur); cursor: pointer; } .li .d { width: 130px; color: var(--kb-texte-3); font-size: 13px; }
     .cote { display: flex; flex-direction: column; gap: 16px; } .venir { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--kb-separateur); font-size: 13px; cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; font-family: inherit; color: var(--kb-texte); } .venir b { width: 78px; flex-shrink: 0; font-weight: 600; }
-    dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0 0 12px; } dt { color: var(--kb-texte-3); font-size: 13px; } dd { margin: 0; }
     @media (max-width: 1000px) { .grid-main { grid-template-columns: 1fr; } .sem { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .nav h2 { min-width: 0; margin: 0 4px; } .jour { min-height: 64px; padding: 3px; } .grille .e { padding: 6px 2px; text-align: center; } .ev { font-size: 10px; padding: 2px 3px; } .plus { font-size: 10px; } .li { flex-wrap: wrap; gap: 4px 10px; } .li .d { width: 100%; } }
   `,
   template: `
     <kb-page-header titre="Calendrier" [sousTitre]="sousTitre()">
@@ -122,7 +122,7 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
 
     @if (detail(); as e) {
       <kb-modale [titre]="e.titre" (fermer)="detail.set(null)">
-        <dl>
+        <dl class="def">
           <dt>Type</dt><dd><kb-statut [libelle]="types[e.type].libelle" [ton]="types[e.type].ton" /></dd>
           <dt>Date</dt><dd>{{ plage(e, true) }}</dd>
           <dt>Cycles</dt><dd>@for (c of e.cycles; track c) { <kb-cycle [code]="c" [libelle]="cyc(c)" /> }</dd>

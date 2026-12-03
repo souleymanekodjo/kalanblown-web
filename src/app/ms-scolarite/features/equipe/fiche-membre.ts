@@ -22,10 +22,9 @@ type Onglet = 'acces' | 'classes' | 'activite' | 'securite';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
 
-    dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; margin: 0; } dt { color: var(--kb-texte-3); font-size: 13px; } dd { margin: 0; }
     .mat { overflow-x: auto; } table { border-collapse: collapse; width: 100%; } th, td { padding: 8px 10px; border-bottom: 1px solid var(--kb-separateur); text-align: left; font-size: 13px; } th { font-size: 12px; color: var(--kb-texte-3); }
     .aj { background: var(--kb-alerte-doux); }
-    .li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--kb-separateur); } .li:last-child { border-bottom: 0; }
+    .li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--kb-separateur); } .li:last-child { border-bottom: 0; }
   `,
   template: `
     @if (f(); as f) {
@@ -47,7 +46,7 @@ type Onglet = 'acces' | 'classes' | 'activite' | 'securite';
           @case ('acces') {
             <section class="card">
               <h2 class="h">Profil</h2>
-              <dl>
+              <dl class="def">
                 <dt>Téléphone</dt><dd>{{ tel(f.membre.telephone) }}</dd>
                 @if (f.membre.email) { <dt>Courriel</dt><dd>{{ f.membre.email }}</dd> }
                 <dt>Statut</dt><dd><kb-statut [libelle]="st[f.membre.statut].libelle" [ton]="st[f.membre.statut].ton" /></dd>
@@ -99,7 +98,7 @@ type Onglet = 'acces' | 'classes' | 'activite' | 'securite';
           @default {
             <section class="card">
               <h2 class="h">Sécurité</h2>
-              <dl>
+              <dl class="def">
                 <dt>Compte</dt><dd><kb-statut [libelle]="st[f.membre.statut].libelle" [ton]="st[f.membre.statut].ton" /></dd>
                 <dt>Connexion</dt><dd>Téléphone ou courriel, avec mot de passe. Déconnexion automatique après 2 h d'inactivité.</dd>
               </dl>
