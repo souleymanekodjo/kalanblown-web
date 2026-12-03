@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { espaceDeRoute } from '../../data-access/stores/finances-etat';
+import { Utilisateur } from '../../data-access/stores/utilisateur';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PageHeader } from '@shared/ui/petits-composants';
 
@@ -21,6 +23,7 @@ import { PageHeader } from '@shared/ui/petits-composants';
       <div class="corps">
         <nav class="sous" aria-label="Rubriques des paramètres">
           @for (r of rubriques; track r.chemin) { <a [routerLink]="r.chemin" routerLinkActive="on">{{ r.libelle }}</a> }
+          @if (peutEquipe()) { <a [routerLink]="['/', espace(), 'equipe']">Équipe et accès ↗</a> }
         </nav>
         <div><router-outlet /></div>
       </div>
@@ -33,5 +36,9 @@ export class CadreParametres {
     { chemin: 'niveaux', libelle: 'Cycles et niveaux' },
     { chemin: 'matieres', libelle: 'Matières et coefficients' },
     { chemin: 'notation', libelle: 'Périodes et notation' },
+    { chemin: 'regles', libelle: 'Frais et règles de gestion' },
   ];
+  readonly espace = espaceDeRoute();
+  private readonly utilisateur = inject(Utilisateur);
+  readonly peutEquipe = () => this.utilisateur.peut('equipe', 'consulter');
 }

@@ -1,5 +1,5 @@
-import { LigneMatiereParamDto, LigneNiveauDto, MatieresParamDto, NotationParamDto, PeriodeParamDto } from '../../../util-modeles/dto';
-import { Etablissement, FormuleMoyenne, ParametresNotation } from '../../../util-modeles/modeles';
+import { ReglesParamDto, LigneMatiereParamDto, LigneNiveauDto, MatieresParamDto, NotationParamDto, PeriodeParamDto } from '../../../util-modeles/dto';
+import { Etablissement, FormuleMoyenne, Parametres, ParametresNotation } from '../../../util-modeles/modeles';
 import { Contexte, Route } from '../contexte';
 import { conflit, introuvable, invalide } from '../erreurs';
 import { nomMembre } from '../service-bulletins';
@@ -243,4 +243,56 @@ export const ROUTES_PARAMETRES: Route[] = [
       return notationParam(ctx);
     },
   },
+  {
+    methode: 'GET',
+    motif: '/parametres/regles',
+    handler: (ctx): ReglesParamDto => {
+      lire(ctx);
+      return regles(ctx);
+    },
+  },
+  {
+    methode: 'PUT',
+    motif: '/parametres/regles',
+    handler: (ctx): ReglesParamDto => {
+      ecrire(ctx);
+      const b = ctx.body as { [K in keyof ReglesParamDto]?: Partial<ReglesParamDto[K]> };
+      const p = ctx.db.parametres;
+      const avant = JSON.stringify(regles(ctx));
+      const suivant = {} as ReglesParamDto;
+      for (const g of GROUPES) (suivant as unknown as Record<string, unknown>)[g] = { ...p[g], ...(b[g] ?? {}) };
+      validerRegles(suivant);
+      for (const g of GROUPES) (p as unknown as Record<string, unknown>)[g] = suivant[g];
+      if (JSON.stringify(regles(ctx)) !== avant) ctx.journaliser('Règles de gestion modifiées', 'Paramètres', avant.length > 200 ? undefined : avant);
+      return regles(ctx);
+    },
+  },
 ];
+
+const GROUPES = ['finances', 'presences', 'admissions', 'classes', 'documents', 'communication', 'session'] as const satisfies readonly (keyof Parametres)[];
+
+function regles(ctx: Contexte): ReglesParamDto {
+  const p = ctx.db.parametres;
+  return { finances: p.finances, presences: p.presences, admissions: p.admissions, classes: p.classes, documents: p.documents, communication: p.communication, session: p.session };
+}
+
+function entier(v: unknown, min: number, max: number, libelle: string): void {
+  if (typeof v !== 'number' || !Number.isFinite(v) || !Number.isInteger(v) || v < min || v > max) throw invalide(`${libelle} : un entier entre ${min} et ${max} est attendu.`);
+}
+
+function validerRegles(r: ReglesParamDto): void {
+  entier(r.finances.joursImpaye, 0, 90, "Délai avant impayé (jours)");
+  if (typeof r.finances.remiseFratrieTaux !== 'number' || r.finances.remiseFratrieTaux < 0 || r.finances.remiseFratrieTaux > 50) throw invalide('Remise fratrie : un taux entre 0 et 50 % est attendu.');
+  entier(r.finances.expirationMobileMinutes, 1, 120, 'Expiration Mobile Money (minutes)');
+  if (!Array.isArray(r.finances.relances) || r.finances.relances.length > 6 || r.finances.relances.some((j) => !Number.isInteger(j) || j < -30 || j > 90)) throw invalide('Relances : jusqu’à 6 jours entiers entre -30 et 90 sont attendus.');
+  entier(r.presences.delaiAppelMinutes, 5, 240, "Délai de l'appel (minutes)");
+  entier(r.presences.delaiRelanceHeures, 1, 72, 'Délai de relance (heures)');
+  entier(r.presences.seuilAbsences, 1, 30, "Seuil d'absences");
+  if (!/^\d{2}:\d{2}$/.test(r.presences.heureAlerteCreche)) throw invalide("Heure d'alerte de la crèche : format HH:MM attendu.");
+  entier(r.admissions.delaiAbandonJours, 7, 365, "Délai d'abandon d'un dossier (jours)");
+  entier(r.classes.seuilPresqueComplet, 50, 100, 'Seuil « presque complète » (%)');
+  entier(r.documents.alerteExpirationJours, 1, 365, "Alerte d'expiration des documents (jours)");
+  entier(r.communication.replisSmsHeures, 1, 72, 'Repli SMS (heures)');
+  if (!/^\d{2}:\d{2}$/.test(r.communication.nonEnvoiDebut) || !/^\d{2}:\d{2}$/.test(r.communication.nonEnvoiFin)) throw invalide("Plage de non-envoi : format HH:MM attendu.");
+  entier(r.session.inactiviteMinutes, 5, 480, "Inactivité avant déconnexion (minutes)");
+}

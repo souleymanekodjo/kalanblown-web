@@ -730,4 +730,23 @@ describe('faux backend', () => {
       expect(appeler('GET', '/api/rapports/effectifs', 'mb-sidibe').status).toBeLessThan(500);
     });
   });
+
+  describe('règles de gestion', () => {
+    it('lit et modifie les règles, avec validation et journal', () => {
+      const r = appeler('GET', '/api/parametres/regles', 'mb-keita').body as { finances: { joursImpaye: number; relances: number[] } };
+      expect(r.finances.joursImpaye).toBe(15);
+      expect(appeler('PUT', '/api/parametres/regles', 'mb-keita', { finances: { joursImpaye: -2 } }).status).toBe(422);
+      expect(appeler('PUT', '/api/parametres/regles', 'mb-keita', { presences: { heureAlerteCreche: '9h' } }).status).toBe(422);
+      const ok = appeler('PUT', '/api/parametres/regles', 'mb-keita', { finances: { joursImpaye: 20, relances: [-3, 10] } });
+      expect(ok.status).toBe(200);
+      expect((ok.body as { finances: { joursImpaye: number; relances: number[]; remiseFratrieTaux: number } }).finances.joursImpaye).toBe(20);
+      expect(db.audit[0].action).toBe('Règles de gestion modifiées');
+    });
+
+    it('réserve la modification à la direction', () => {
+      expect(appeler('PUT', '/api/parametres/regles', 'mb-konate', { finances: { joursImpaye: 5 } }).status).toBe(403);
+      expect(appeler('GET', '/api/parametres/regles', 'mb-konate').status).toBe(200);
+      expect(appeler('GET', '/api/parametres/regles', 'mb-sidibe').status).toBe(403);
+    });
+  });
 });

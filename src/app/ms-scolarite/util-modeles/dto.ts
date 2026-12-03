@@ -1100,3 +1100,14 @@ export interface RapportEffectifsDto extends RapportPeriodeDto {
   placesLibres: number;
   lignes: LigneEffectifDto[];
 }
+
+// ---------------------------------------------------------------- Règles de gestion paramétrables (Annexe A)
+export interface ReglesParamDto {
+  finances: Parametres['finances'];
+  presences: Parametres['presences'];
+  admissions: Parametres['admissions'];
+  classes: Parametres['classes'];
+  documents: Parametres['documents'];
+  communication: Parametres['communication'];
+  session: Parametres['session'];
+}

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LigneNiveauDto, MatieresParamDto, NotationParamDto, PeriodeParamDto } from '../../util-modeles/dto';
+import { ReglesParamDto, LigneNiveauDto, MatieresParamDto, NotationParamDto, PeriodeParamDto } from '../../util-modeles/dto';
 import { Etablissement, ParametresNotation } from '../../util-modeles/modeles';
 
 @Injectable({ providedIn: 'root' })
@@ -37,5 +37,11 @@ export class ParametresApi {
   }
   majNotation(corps: { notation?: Partial<ParametresNotation>; periodes?: Partial<PeriodeParamDto>[] }): Observable<NotationParamDto> {
     return this.http.put<NotationParamDto>('/api/parametres/notation', corps);
+  }
+  regles(): Observable<ReglesParamDto> {
+    return this.http.get<ReglesParamDto>('/api/parametres/regles');
+  }
+  majRegles(corps: { [K in keyof ReglesParamDto]?: Partial<ReglesParamDto[K]> }): Observable<ReglesParamDto> {
+    return this.http.put<ReglesParamDto>('/api/parametres/regles', corps);
   }
 }

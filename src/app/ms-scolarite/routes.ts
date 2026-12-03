@@ -164,6 +164,7 @@ export const routes: Routes = [
           { path: 'niveaux', data: { titre: 'Cycles et niveaux' }, loadComponent: () => import('./features/parametres/niveaux').then((m) => m.ParamNiveaux) },
           { path: 'matieres', data: { titre: 'Matières et coefficients' }, loadComponent: () => import('./features/parametres/matieres').then((m) => m.ParamMatieres) },
           { path: 'notation', data: { titre: 'Périodes et notation' }, loadComponent: () => import('./features/parametres/notation').then((m) => m.ParamNotation) },
+          { path: 'regles', data: { titre: 'Frais et règles de gestion' }, loadComponent: () => import('./features/parametres/regles').then((m) => m.ParamRegles) },
         ],
       },
       {
