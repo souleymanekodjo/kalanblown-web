@@ -40,6 +40,8 @@ export interface BootstrapDto {
   niveaux: Niveau[];
   salles: Salle[];
   classes: Classe[];
+  /** Effectif actuel par classe (inscriptions actives). */
+  effectifs: Record<string, number>;
   matieres: Matiere[];
   matieresNiveau: MatiereNiveau[];
   fonctions: Fonction[];
@@ -54,4 +56,11 @@ export interface CompteursDto {
   bulletins: number;
   incidents: number;
   notifications: number;
+}
+
+export interface CompteDemoDto {
+  id: string;
+  nom: string;
+  email: string;
+  fonction: string;
 }

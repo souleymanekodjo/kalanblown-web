@@ -2,6 +2,7 @@ import { Contexte, Route } from '../contexte';
 import { refuse, invalide } from '../erreurs';
 import { BootstrapDto, SessionDto } from '../../../util-modeles/dto';
 import { Membre } from '../../../util-modeles/acces';
+import { Db } from '../../../util-modeles/db';
 import { espacesProposes } from '../../../util-acces/acces';
 
 const sansMotDePasse = (m: Membre): Omit<Membre, 'motDePasse'> => {
@@ -9,6 +10,12 @@ const sansMotDePasse = (m: Membre): Omit<Membre, 'motDePasse'> => {
   void _mdp;
   return reste;
 };
+
+function effectifs(db: Db): Record<string, number> {
+  const res: Record<string, number> = {};
+  for (const i of db.inscriptions) if (i.active) res[i.classeId] = (res[i.classeId] ?? 0) + 1;
+  return res;
+}
 
 function bootstrap(ctx: Contexte): BootstrapDto {
   const db = ctx.db;
@@ -22,6 +29,7 @@ function bootstrap(ctx: Contexte): BootstrapDto {
     niveaux: db.niveaux,
     salles: db.salles,
     classes: db.classes,
+    effectifs: effectifs(db),
     matieres: db.matieres,
     matieresNiveau: db.matieresNiveau,
     fonctions: db.fonctions,

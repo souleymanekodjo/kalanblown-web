@@ -1,0 +1,44 @@
+<main class="centre">
+  <div class="colonne">
+    <div class="carte">
+      <div class="entete">
+        <div class="logo" aria-hidden="true">K</div>
+        <div>
+          <h1>Kalanblown</h1>
+          <p class="sous">Gestion de l'établissement</p>
+        </div>
+      </div>
+      <p class="etab"><span>Établissement</span><strong>Groupe scolaire Les Baobabs</strong></p>
+
+      @if (message()) {
+        <div class="bandeau info" role="status">{{ message() }}</div>
+      }
+      @if (erreur()) {
+        <div class="bandeau err" role="alert">{{ erreur() }}</div>
+      }
+
+      <form (ngSubmit)="valider()" novalidate>
+        <label for="id">Adresse e-mail ou téléphone</label>
+        <input id="id" class="inp" name="identifiant" autocomplete="username" [ngModel]="identifiant()" (ngModelChange)="identifiant.set($event)" placeholder="prenom.nom@ecole.ml" />
+        <label for="mdp">Mot de passe</label>
+        <div class="mdp">
+          <input id="mdp" class="inp" name="motDePasse" [type]="voir() ? 'text' : 'password'" autocomplete="current-password" [ngModel]="motDePasse()" (ngModelChange)="motDePasse.set($event)" />
+          <button type="button" class="oeil" [attr.aria-label]="voir() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" (click)="voir.set(!voir())"><kb-icone nom="oeil" [taille]="18" /></button>
+        </div>
+        <button type="submit" class="btn p plein" [disabled]="enCours()">{{ enCours() ? 'Connexion…' : 'Se connecter' }}</button>
+      </form>
+    </div>
+
+    @if (comptes().length) {
+      <section class="carte demo" aria-label="Comptes de démonstration">
+        <h2>Comptes de démonstration</h2>
+        <p class="sous">Mot de passe commun : <code>kalanblown</code>. Choisissez un profil pour voir les droits changer.</p>
+        <ul>
+          @for (c of comptes(); track c.id) {
+            <li><button type="button" (click)="choisir(c)"><strong>{{ c.nom }}</strong><span>{{ c.fonction }}</span></button></li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</main>

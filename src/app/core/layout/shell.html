@@ -1,0 +1,204 @@
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<div class="cadre">
+  <aside class="lateral" [class.ouvert]="menuMobile()" aria-label="Barre latérale">
+    <div class="marque">
+      <div class="logo" aria-hidden="true">K</div>
+      <div>
+        <div class="marque-nom">Kalanblown</div>
+        <div class="marque-etab">GS Les Baobabs</div>
+      </div>
+    </div>
+
+    <div class="popover-ancre">
+      <button type="button" class="ws popover" [class.fige]="espaces().verrouille" aria-haspopup="dialog" [attr.aria-expanded]="selecteurEspace()" [attr.aria-label]="'Espace de travail : ' + libelleEspace() + (espaces().verrouille ? '' : '. Changer d\'espace')" (click)="basculerEspaces($event)">
+        <span class="ws-i" [style.background]="espaceCourant()?.couleur ? 'var(' + espaceCourant()!.couleur + '-doux, var(--kb-primaire-doux))' : 'var(--kb-primaire-doux)'" [style.color]="espaceCourant()?.couleur ? 'var(' + espaceCourant()!.couleur + ')' : 'var(--kb-primaire)'">
+          <kb-icone [nom]="espaces().verrouille ? 'cadenas' : 'espace'" [taille]="18" />
+        </span>
+        <span class="ws-t">
+          <span class="ws-k">Espace de travail</span>
+          <span class="ws-v">{{ libelleEspace() }}</span>
+        </span>
+        @if (!espaces().verrouille) {
+          <kb-icone nom="haut-bas" [taille]="16" />
+        }
+      </button>
+      @if (selecteurEspace()) {
+        <div class="popover menu-espaces" role="dialog" aria-label="Choisir un espace de travail">
+          <div class="sb-h">Espace de travail</div>
+          @for (e of espaces().espaces; track e.code) {
+            @if (e.code !== 'global' && $index === 1) {
+              <div class="sep"></div>
+            }
+            <a class="ws-o" [routerLink]="espaceLien(e.code)" [attr.aria-current]="e.code === espace() ? 'true' : null">
+              @if (e.couleur) {
+                <span class="pt" aria-hidden="true" [style.background]="'var(' + e.couleur + ')'"></span>
+              } @else {
+                <span class="pt vide" aria-hidden="true"><kb-icone nom="espace" [taille]="12" /></span>
+              }
+              <span>{{ e.libelle }}</span>
+              <span class="det">{{ e.detail }}</span>
+              @if (e.code === espace()) {
+                <kb-icone nom="valider" [taille]="14" class="coche" />
+              }
+            </a>
+          }
+          <div class="sep"></div>
+          <a class="ws-o fort" [routerLink]="'/global/equipe'"><kb-icone nom="equipe" [taille]="16" /><span>Gérer les accès</span></a>
+        </div>
+      }
+    </div>
+
+    <nav class="nav" aria-label="Navigation principale">
+      @for (g of menu(); track $index) {
+        <div class="groupe">
+          @if (g.titre) {
+            <div class="sb-h">{{ g.titre }}</div>
+          }
+          @for (i of g.items; track i.id) {
+            <a class="sb-a" [routerLink]="i.lien" routerLinkActive="actif" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: !!i.exact }">
+              <kb-icone [nom]="i.icone" [taille]="18" />
+              <span>{{ i.libelle }}</span>
+              @if (compteur(i.compteur) > 0) {
+                <span class="sb-b" [attr.aria-label]="compteur(i.compteur) + ' à traiter'">{{ compteur(i.compteur) }}</span>
+              }
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="utilisateur">
+      <div class="av" aria-hidden="true">{{ sessionSvc.initiales() }}</div>
+      <div class="u-t">
+        <div class="u-n">{{ sessionSvc.nomComplet() }}</div>
+        <div class="u-r">{{ session()?.libelleRole }}</div>
+      </div>
+    </div>
+  </aside>
+
+  @if (menuMobile()) {
+    <div class="kb-voile" (click)="menuMobile.set(false)" aria-hidden="true"></div>
+  }
+
+  <div class="principal">
+    <header class="tb">
+      <button type="button" class="ib burger" aria-label="Ouvrir le menu" (click)="$event.stopPropagation(); menuMobile.set(!menuMobile())"><kb-icone nom="colonnes" [taille]="20" /></button>
+      <nav aria-label="Fil d'Ariane" class="crumb">
+        @for (m of miettes(); track $index) {
+          @if ($index > 0) {
+            <kb-icone nom="chevron-droite" [taille]="14" class="sep-c" />
+          }
+          @if (m.lien) {
+            <a [routerLink]="m.lien">{{ m.libelle }}</a>
+          } @else {
+            <strong aria-current="page">{{ m.libelle }}</strong>
+          }
+        }
+      </nav>
+
+      <button type="button" class="srch" aria-label="Rechercher un élève, une famille, une classe" (click)="ouvrirRecherche()">
+        <kb-icone nom="recherche" [taille]="16" />
+        <span>Rechercher élève, famille, classe…</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+
+      <span class="fp pastille" [attr.aria-label]="'Année scolaire ' + contexte().annee + ', ' + contexte().periode">{{ contexte().annee }} · {{ contexte().periode }}</span>
+
+      @if (aDemo) {
+        <button type="button" class="ib demo" aria-label="Panneau de démonstration" title="Démonstration : date simulée, messages envoyés, données" (click)="$event.stopPropagation(); ouvrirDemo()"><kb-icone nom="info" [taille]="18" /></button>
+      }
+      <button type="button" class="ib" aria-label="Aide" (click)="aide()"><kb-icone nom="aide" [taille]="18" /></button>
+
+      <div class="popover-ancre">
+        <button type="button" class="ib popover" aria-haspopup="dialog" [attr.aria-expanded]="panneauNotifs()" [attr.aria-label]="'Notifications, ' + nonLues() + ' non lues'" (click)="basculerNotifs($event)">
+          <kb-icone nom="cloche" [taille]="18" />
+          @if (nonLues() > 0) {
+            <span class="ib-n">{{ nonLues() }}</span>
+          }
+        </button>
+        @if (panneauNotifs()) {
+          <div class="popover panneau-notifs" role="dialog" aria-label="Notifications">
+            <div class="pn-h">
+              <strong>Notifications</strong>
+              @if (nonLues() > 0) {
+                <button type="button" class="lien" (click)="toutesLues()">Tout marquer comme lu</button>
+              }
+            </div>
+            @for (n of notifications(); track n.id) {
+              <button type="button" class="notif" [class.nonlue]="!n.lu" (click)="ouvrirNotif(n)">
+                <span class="n-t">{{ n.titre }}</span>
+                <span class="n-d">{{ n.detail }}</span>
+                <span class="n-h">{{ ilYa(n.dateHeure) }}</span>
+              </button>
+            } @empty {
+              <p class="vide-n">Aucune notification.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="popover-ancre">
+        <button type="button" class="compte popover" aria-haspopup="menu" [attr.aria-expanded]="menuCompte()" aria-label="Mon compte" (click)="basculerCompte($event)">
+          <span class="av5" aria-hidden="true">{{ sessionSvc.initiales() }}</span>
+          <kb-icone nom="chevron-bas" [taille]="14" />
+        </button>
+        @if (menuCompte()) {
+          <div class="popover menu-compte" role="menu">
+            <div class="mc-id">
+              <strong>{{ sessionSvc.nomComplet() }}</strong>
+              <span>{{ session()?.libelleRole }}</span>
+            </div>
+            <a role="menuitem" class="mc-i" routerLink="/global/profil"><kb-icone nom="utilisateur" [taille]="16" /> Mon profil</a>
+            <button type="button" role="menuitem" class="mc-i" (click)="deconnexion()"><kb-icone nom="deconnexion" [taille]="16" /> Se déconnecter</button>
+          </div>
+        }
+      </div>
+    </header>
+
+    <main id="contenu" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+@if (recherche()) {
+  <div class="kb-voile haut" (click)="recherche.set(false)">
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Recherche" (click)="$event.stopPropagation()">
+      <div class="p-champ">
+        <kb-icone nom="recherche" [taille]="18" />
+        <input #champRecherche type="search" placeholder="Rechercher un élève, une famille, une classe…" [ngModel]="termeRecherche()" (ngModelChange)="saisir($event)" (keydown)="navigationRecherche($event)" aria-label="Recherche" autocomplete="off" />
+        <span class="kbd">Échap</span>
+      </div>
+      <ul class="p-liste" role="listbox">
+        @for (r of resultats(); track r.id + r.lien; let i = $index) {
+          <li role="option" [attr.aria-selected]="i === indexResultat()">
+            <button type="button" [class.actif]="i === indexResultat()" (click)="allerResultat(r)" (mouseenter)="indexResultat.set(i)">
+              <kb-icone [nom]="r.icone" [taille]="16" />
+              <span class="r-t">{{ r.titre }}</span>
+              <span class="r-d">{{ r.detail }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (termeRecherche().trim().length >= 2 && resultats().length === 0) {
+        <p class="p-vide">Aucun résultat pour « {{ termeRecherche() }} ».</p>
+      } @else if (termeRecherche().trim().length < 2) {
+        <p class="p-vide">Saisissez au moins 2 caractères : nom, prénom, matricule, téléphone d'un parent ou nom de classe.</p>
+      }
+    </div>
+  </div>
+}
+
+@if (demoOuvert()) {
+  <div class="kb-voile droite" (click)="demoOuvert.set(false)">
+    <aside class="tiroir" role="dialog" aria-modal="true" aria-label="Démonstration" (click)="$event.stopPropagation()">
+      <div class="t-h">
+        <strong>Démonstration</strong>
+        <button type="button" class="ib" aria-label="Fermer" (click)="demoOuvert.set(false)"><kb-icone nom="fermer" [taille]="18" /></button>
+      </div>
+      @if (composantDemo(); as c) {
+        <ng-container *ngComponentOutlet="c" />
+      }
+    </aside>
+  </div>
+}

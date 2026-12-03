@@ -2,6 +2,7 @@ import { enregistrer } from '../routeur';
 import { ROUTES_AUTH } from './auth';
 import { ROUTES_DEMO } from './demo';
 import { ROUTES_NOTIFICATIONS } from './notifications';
+import { ROUTES_RECHERCHE } from './recherche';
 
 let enregistre = false;
 
@@ -12,4 +13,5 @@ export function enregistrerHandlers(): void {
   enregistrer(ROUTES_AUTH);
   enregistrer(ROUTES_NOTIFICATIONS);
   enregistrer(ROUTES_DEMO);
+  enregistrer(ROUTES_RECHERCHE);
 }
