@@ -85,6 +85,8 @@ export interface Db {
   relances: Relance[];
   messages: Message[];
   annonces: Annonce[];
+  /** Élèves dont la conversation est rangée dans les archives (absent des bases antérieures). */
+  conversationsArchivees?: string[];
   evenements: EvenementCalendrier[];
   taches: Tache[];
   audit: EntreeAudit[];

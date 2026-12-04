@@ -4,6 +4,8 @@ import { Annonce, Canal, Message, Responsable } from '../../../util-modeles/mode
 import { Contexte, Route } from '../contexte';
 import { conflit, introuvable, invalide, refuse } from '../erreurs';
 import { nomMembre } from '../service-bulletins';
+import { elevesCibles } from '../service-annonces';
+import { AUTEUR_AUTOMATIQUE } from '../planificateur';
 import { classeDe, payeurPrincipal } from '../service-finances';
 
 const MODELES: ModeleMessageDto[] = [
@@ -58,26 +60,9 @@ function fil(ctx: Contexte, eleveId: string): FilMessagesDto {
   };
 }
 
-/** Élèves concernés par la cible d'une annonce. */
-function elevesCibles(ctx: Contexte, cible: Annonce['cible']): string[] {
-  const db = ctx.db;
-  return db.inscriptions
-    .filter((i) => {
-      if (!i.active) return false;
-      const c = db.classes.find((x) => x.id === i.classeId);
-      if (!c) return false;
-      switch (cible.type) {
-        case 'etablissement':
-          return true;
-        case 'cycle':
-          return cible.ids.includes(c.cycle);
-        case 'niveau':
-          return cible.ids.includes(c.niveauId);
-        case 'classe':
-          return cible.ids.includes(c.id);
-      }
-    })
-    .map((i) => i.eleveId);
+/** Un nouvel échange ressort la conversation des archives. */
+function desarchiver(ctx: Contexte, eleveId: string): void {
+  if (ctx.db.conversationsArchivees) ctx.db.conversationsArchivees = ctx.db.conversationsArchivees.filter((id) => id !== eleveId);
 }
 
 function cyclesCibles(ctx: Contexte, cible: Annonce['cible']): CycleCode[] {
@@ -122,7 +107,7 @@ function dtoAnnonce(ctx: Contexte, a: Annonce): AnnonceDto {
     contenu: a.contenu,
     cibleLibelle: libelleCible(ctx, a.cible),
     cibleType: a.cible.type,
-    auteur: nomMembre(ctx.db, a.auteurId),
+    auteur: a.auteurId === AUTEUR_AUTOMATIQUE ? 'Envoi automatique' : nomMembre(ctx.db, a.auteurId),
     creeLe: a.creeLe,
     programmeeLe: a.programmeeLe,
     envoyeeLe: a.envoyeeLe,
@@ -174,6 +159,8 @@ export const ROUTES_COMMUNICATION: Route[] = [
           dernier: { contenu: tri[0].contenu, dateHeure: tri[0].dateHeure, sens: tri[0].sens },
           nonLus: ms.filter((m) => m.sens === 'famille' && !m.lu).length,
           total: ms.length,
+          archivee: !!db.conversationsArchivees?.includes(eleveId),
+          peutArchiver: !c || ctx.peutSurCycle('communication', 'gerer', c.cycle),
         });
       }
       return res.sort((a, b) => b.dernier.dateHeure.localeCompare(a.dernier.dateHeure));
@@ -196,6 +183,19 @@ export const ROUTES_COMMUNICATION: Route[] = [
   },
   {
     methode: 'POST',
+    motif: '/communication/eleve/:id/archiver',
+    handler: (ctx) => {
+      const f = fil(ctx, ctx.params['id']);
+      if (!f.peutEcrire) throw refuse('Vous ne pouvez pas gérer les messages de ce cycle.');
+      const archiver = (ctx.body as { archiver?: boolean })?.archiver !== false;
+      desarchiver(ctx, f.eleveId);
+      if (archiver) (ctx.db.conversationsArchivees ??= []).push(f.eleveId);
+      ctx.journaliser(archiver ? 'Conversation archivée' : 'Conversation désarchivée', f.eleveNom);
+      return { archivee: archiver };
+    },
+  },
+  {
+    methode: 'POST',
     motif: '/communication/messages',
     handler: (ctx) => {
       const b = ctx.body as { eleveId: string; contenu: string; pieceJointe?: string };
@@ -211,6 +211,7 @@ export const ROUTES_COMMUNICATION: Route[] = [
       if (!p) throw conflit("Cet élève n'a pas de responsable à contacter.");
       const m: Message = { id: ctx.id('msg'), eleveId: e.id, dateHeure: ctx.maintenant, sens: 'ecole', auteurId: ctx.membre!.id, contenu, pieceJointe: b.pieceJointe?.trim() || undefined, lu: false, canal: canalDe(p) };
       db.messages.push(m);
+      desarchiver(ctx, e.id);
       ctx.notifierFamille(e.id, 'Message de l’école', contenu, { seulementPrincipal: true });
       ctx.journaliser('Message envoyé', `${e.prenom} ${e.nom}`);
       return dtoMessage(ctx, m);
@@ -228,6 +229,7 @@ export const ROUTES_COMMUNICATION: Route[] = [
       if (!contenu) throw invalide('Écrire la réponse de la famille.');
       const m: Message = { id: ctx.id('msg'), eleveId: e.id, dateHeure: ctx.maintenant, sens: 'famille', auteurId: p?.id ?? '', contenu, lu: false, canal: p?.canaux.includes('whatsapp') && !p.aApplication ? 'whatsapp' : canalDe(p) };
       ctx.db.messages.push(m);
+      desarchiver(ctx, e.id);
       return dtoMessage(ctx, m);
     },
   },
@@ -282,7 +284,7 @@ export const ROUTES_COMMUNICATION: Route[] = [
       if (!peutAnnoncer(ctx, b.cible)) throw refuse("Vous ne pouvez pas envoyer d'annonce à ce public (annonce à un cycle ou à l'établissement : directeur de cycle, secrétariat ou direction).");
       if (b.mode === 'programmer' && (!b.programmeeLe || b.programmeeLe <= ctx.maintenant)) throw invalide("Choisir une date et une heure d'envoi à venir.");
       if (b.action && !b.action.libelle?.trim()) throw invalide('Indiquer ce que la famille doit confirmer.');
-      const eleves = elevesCibles(ctx, b.cible);
+      const eleves = elevesCibles(ctx.db, b.cible);
       if (!eleves.length) throw conflit("Aucun élève n'est concerné par ce public.");
       const a: Annonce = {
         id: ctx.id('ann'),
@@ -314,7 +316,7 @@ export const ROUTES_COMMUNICATION: Route[] = [
       a.statut = 'envoyee';
       a.envoyeeLe = ctx.maintenant;
       a.programmeeLe = undefined;
-      a.destinataires = elevesCibles(ctx, a.cible).length;
+      a.destinataires = elevesCibles(ctx.db, a.cible).length;
       ctx.journaliser('Annonce envoyée', a.titre, undefined, `${a.destinataires} destinataires`);
       return dtoAnnonce(ctx, a);
     },

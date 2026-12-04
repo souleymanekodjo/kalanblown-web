@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { EspaceCode } from '../../util-modeles/cycles';
 import { CalendrierDto, EvenementDto } from '../../util-modeles/dto';
 
-export type CorpsEvenement = Pick<EvenementDto, 'titre' | 'type' | 'debut' | 'fin' | 'journee' | 'cycles' | 'visibleFamilles' | 'rappel'>;
+export type CorpsEvenement = Pick<EvenementDto, 'titre' | 'type' | 'debut' | 'fin' | 'journee' | 'cycles' | 'classeIds' | 'visibleFamilles' | 'rappel'>;
 
 @Injectable({ providedIn: 'root' })
 export class CalendrierApi {

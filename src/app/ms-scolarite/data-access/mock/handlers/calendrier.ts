@@ -1,8 +1,9 @@
 import { CalendrierDto, EvenementDto } from '../../../util-modeles/dto';
 import { CYCLE_CODES, CycleCode } from '../../../util-modeles/cycles';
-import { Annonce, EvenementCalendrier, TypeEvenement } from '../../../util-modeles/modeles';
+import { EvenementCalendrier, TypeEvenement } from '../../../util-modeles/modeles';
 import { Contexte, Route } from '../contexte';
 import { conflit, introuvable, invalide, refuse } from '../erreurs';
+import { annonceRappel } from '../planificateur';
 
 const TYPES: TypeEvenement[] = ['periode', 'cloture', 'conseil', 'bulletins', 'echeance', 'vacances', 'reunion', 'sortie', 'examen', 'autre'];
 const RAPPELS = ['aucun', 'j-1', 'j-2', 'j-7'];
@@ -33,6 +34,7 @@ function dto(ctx: Contexte, e: EvenementCalendrier): EvenementDto {
     type: e.type,
     cycles,
     classes: e.classeIds.map((id) => ctx.db.classes.find((c) => c.id === id)?.nom ?? id),
+    classeIds: [...e.classeIds],
     visibleFamilles: e.visibleFamilles,
     rappel: e.rappel ?? 'aucun',
     auto: !!e.auto,
@@ -53,13 +55,16 @@ function valider(ctx: Contexte, b: Partial<EvenementCalendrier>): Omit<Evenement
   const fmt = journee ? DATE : DATE_HEURE;
   if (!b.debut || !fmt.test(b.debut)) throw invalide(journee ? 'Indiquer la date.' : 'Indiquer la date et l\'heure de début.');
   if (b.fin && (!fmt.test(b.fin) || b.fin < b.debut)) throw invalide('La fin doit suivre le début.');
-  const cycles = (b.cycles ?? []).filter((c) => CYCLE_CODES.includes(c));
-  if (!cycles.length) throw invalide('Choisir au moins un cycle concerné.');
+  const classes = (b.classeIds ?? []).map((id) => ctx.db.classes.find((c) => c.id === id));
+  if (classes.some((c) => !c)) throw invalide('Classe inconnue.');
+  // Des classes choisies restreignent l'événement : les cycles s'en déduisent.
+  const cycles = classes.length ? [...new Set(classes.map((c) => c!.cycle))] : (b.cycles ?? []).filter((c) => CYCLE_CODES.includes(c));
+  if (!cycles.length) throw invalide('Choisir au moins un cycle ou une classe.');
   const g = new Set(gerables(ctx));
   const interdit = cycles.find((c) => !g.has(c));
   if (interdit) throw refuse("Vous ne pouvez pas créer d'événement pour ce cycle (directeur de cycle, secrétariat ou direction).");
   if (b.rappel && !RAPPELS.includes(b.rappel)) throw invalide('Rappel inconnu.');
-  return { titre: b.titre.trim(), debut: b.debut, fin: b.fin || undefined, journee, cycles, classeIds: [], visibleFamilles: !!b.visibleFamilles, type: b.type, rappel: b.rappel ?? 'aucun' };
+  return { titre: b.titre.trim(), debut: b.debut, fin: b.fin || undefined, journee, cycles, classeIds: classes.map((c) => c!.id), visibleFamilles: !!b.visibleFamilles, type: b.type, rappel: b.rappel ?? 'aucun' };
 }
 
 export const ROUTES_CALENDRIER: Route[] = [
@@ -123,21 +128,7 @@ export const ROUTES_CALENDRIER: Route[] = [
       const e = lire(ctx, ctx.params['id']);
       if (!e.visibleFamilles) throw conflit("Cet événement n'est pas visible des familles : cochez « Visible des familles » avant d'envoyer un rappel.");
       if (!dto(ctx, e).peutGerer && !ctx.aPermission('communication.annonce_cycle')) throw refuse("Vous ne pouvez pas envoyer de rappel pour cet événement.");
-      const cycles = cyclesDe(ctx, e);
-      const eleves = ctx.db.inscriptions.filter((i) => i.active && cycles.includes(ctx.db.classes.find((c) => c.id === i.classeId)?.cycle as CycleCode)).length;
-      const a: Annonce = {
-        id: ctx.id('ann'),
-        titre: `Rappel : ${e.titre}`,
-        contenu: `Nous vous rappelons : ${e.titre}, le ${e.debut.slice(8, 10)}/${e.debut.slice(5, 7)}/${e.debut.slice(0, 4)}${e.journee ? '' : ' à ' + e.debut.slice(11, 16)}.`,
-        cible: { type: 'cycle', ids: cycles },
-        auteurId: ctx.membre!.id,
-        creeLe: ctx.maintenant,
-        envoyeeLe: ctx.maintenant,
-        statut: 'envoyee',
-        destinataires: eleves,
-        lus: 0,
-      };
-      ctx.db.annonces.unshift(a);
+      const eleves = annonceRappel(ctx, e, ctx.membre!.id).destinataires;
       ctx.journaliser('Rappel envoyé aux familles', e.titre, undefined, `${eleves} destinataires`);
       return { destinataires: eleves };
     },

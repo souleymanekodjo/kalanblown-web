@@ -33,6 +33,8 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
     .jour:nth-child(7n) { border-right: 0; } .jour.hors { background: var(--kb-neutre-doux); color: var(--kb-texte-3); } .jour.we { background: var(--kb-neutre-doux); }
     .jour .n { font-size: 12px; font-weight: 600; } .jour.auj .n { background: var(--kb-primaire); color: var(--kb-surface); border-radius: 999px; padding: 1px 7px; align-self: flex-start; }
     .ev { border: 0; text-align: left; font: inherit; font-size: 11.5px; line-height: 1.25; padding: 2px 6px; border-radius: 6px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ev.suite-g { margin-left: -6px; border-top-left-radius: 0; border-bottom-left-radius: 0; } .ev.suite-d { margin-right: -7px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .ev.suite-g, .ev.suite-d { border-block: 1px solid var(--kb-bord-fort); }
     .plus { font-size: 11.5px; color: var(--kb-texte-3); }
     .sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .sem .jour { border: 1px solid var(--kb-bord); border-radius: 12px; min-height: 200px; }
     .liste h3 { margin: 16px 0 6px; font-size: 14px; } .li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--kb-separateur); cursor: pointer; } .li .d { width: 130px; color: var(--kb-texte-3); font-size: 13px; }
@@ -114,7 +116,7 @@ const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
       <div class="jour" [class.hors]="c.hors" [class.we]="c.weekend" [class.auj]="c.date === auj()">
         <span class="n">{{ c.numero }}</span>
         @for (e of c.evenements.slice(0, max); track e.id) {
-          <button type="button" class="ev t-{{ tonDe(e) }}" [attr.title]="e.titre" (click)="detail.set(e)">{{ e.titre }}</button>
+          <button type="button" class="ev t-{{ tonDe(e) }}" [class.suite-g]="continueAvant(e, c.date)" [class.suite-d]="continueApres(e, c.date)" [attr.title]="e.titre" [attr.aria-label]="e.titre" (click)="detail.set(e)">{{ !continueAvant(e, c.date) || estLundi(c.date) ? e.titre : '\u00a0' }}</button>
         }
         @if (c.evenements.length > max) { <span class="plus">+{{ c.evenements.length - max }} autres</span> }
       </div>
@@ -228,8 +230,24 @@ export class Calendrier {
       numero: Number(date.slice(8, 10)),
       hors: mois !== null && !date.startsWith(mois),
       weekend: dow >= 5,
-      evenements: this.evenements().filter((e) => e.debut.slice(0, 10) <= date && (e.fin ?? e.debut).slice(0, 10) >= date),
+      // Les événements sur plusieurs jours d'abord : leur bandeau reste aligné d'une case à l'autre.
+      evenements: this.evenements()
+        .filter((e) => e.debut.slice(0, 10) <= date && (e.fin ?? e.debut).slice(0, 10) >= date)
+        .sort((a, b) => Number(this.dureLongtemps(b)) - Number(this.dureLongtemps(a))),
     };
+  }
+
+  private dureLongtemps(e: EvenementDto): boolean {
+    return !!e.fin && e.fin.slice(0, 10) !== e.debut.slice(0, 10);
+  }
+  estLundi(date: string): boolean {
+    return this.debutSemaine(date) === date;
+  }
+  continueAvant(e: EvenementDto, date: string): boolean {
+    return e.debut.slice(0, 10) < date;
+  }
+  continueApres(e: EvenementDto, date: string): boolean {
+    return (e.fin ?? e.debut).slice(0, 10) > date;
   }
 
   decaler(n: number): void {

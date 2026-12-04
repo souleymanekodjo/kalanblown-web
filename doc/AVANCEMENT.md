@@ -123,10 +123,25 @@ Travail réalisé en autonomie, un commit + push par passe ou fonctionnalité. L
 
 - Les montants des frais restent dans la grille des frais (Finances) ; la rubrique de paramètres regroupe les règles et renvoie vers cette grille.
 - Seule la direction modifie les règles ; les profils qui consultent les paramètres les voient en lecture seule.
-- Les valeurs sont lues par les calculs à chaque requête, sauf les relances automatiques et la déconnexion après inactivité, qui restent fixées côté démonstration (pas d'horloge d'arrière-plan).
+- Les valeurs sont lues par les calculs à chaque requête, sauf la déconnexion après inactivité, qui reste fixée côté démonstration ; les relances automatiques suivent désormais les jours paramétrés (voir « Finitions »).
+
+## Finitions (parties inachevées)
+
+- Tâches de fond du serveur simulé (`data-access/mock/planificateur.ts`), rejouées après chaque modification et à chaque avance de l'horloge : envoi des annonces programmées, rappels du calendrier au jour prévu, relances de paiement aux décalages paramétrés (jamais rétroactives avant la date de départ).
+- Calendrier : un événement peut viser certaines classes ; les événements sur plusieurs jours forment un bandeau continu.
+- Messagerie : onglet « Archivés » ; un nouvel échange ressort la conversation des archives.
+- Tableaux de bord : journée de la crèche et avancement des carnets (crèche et maternelle) à la place des indicateurs de notes.
+- Carnets : impression d'une page par enfant (PDF via le navigateur).
+- Corrections : barre de défilement parasite sous les onglets ; composant « onglet à venir » inutilisé supprimé.
+
+### Restent ouverts
+
+- Envoi d'une photo aux familles et pièces jointes réelles (seul le nom du fichier est enregistré).
+- Réinitialisation du mot de passe, déconnexion après inactivité réglable.
+- Ajustements de droits par cycle ; jeu de démonstration sans conflit d'emploi du temps.
 
 ## Bilan
 
-Les passes 0 à 7 couvrent l'ensemble du menu de la maquette. 181 tests (calculs, droits, faux backend, architecture, charte de couleurs) passent ;
+Les passes 0 à 7 couvrent l'ensemble du menu de la maquette. 185 tests (calculs, droits, faux backend, architecture, charte de couleurs) passent ;
 un balayage de toutes les routes dans les six espaces (vue globale et cinq cycles) ne produit aucune erreur de console.
-Pistes restantes : portail parent (hors périmètre du back-office), tâches d'arrière-plan (relances et annonces programmées), génération de PDF côté serveur, branchement d'un vrai backend (retirer l'intercepteur dans `app.config.ts`).
+Pistes restantes : portail parent (hors périmètre du back-office), génération de PDF côté serveur, branchement d'un vrai backend (retirer l'intercepteur dans `app.config.ts`).

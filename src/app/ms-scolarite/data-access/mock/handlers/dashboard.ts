@@ -17,6 +17,43 @@ function ilYa(db: string, maintenant: string): string {
   return min < 48 * 60 ? 'hier' : db.slice(8, 10) + '/' + db.slice(5, 7);
 }
 
+function blocsPrescolaires(ctx: Contexte, classes: LigneClasseDashDto[]): Pick<DashboardDto, 'journalCreche' | 'carnets'> {
+  const db = ctx.db;
+  const cycle = ctx.espace;
+  if ((cycle !== 'creche' && cycle !== 'maternelle') || !ctx.peutSurCycle('pedagogie', 'consulter', cycle)) return {};
+  const ids = classes.filter((c) => c.cycle === cycle).flatMap((c) => elevesDeClasse(db, c.classeId));
+  const inscrits = new Set(ids);
+  const auj = ctx.aujourdhui;
+  const periode = db.periodes.find((p) => p.debut <= auj && auj <= p.fin) ?? db.periodes[0];
+  const domaines = db.parametres.domainesDeveloppement;
+  const notes = db.developpement.filter((d) => d.periodeId === periode.id && inscrits.has(d.eleveId));
+  const carnets = {
+    periode: periode.libelle,
+    complets: ids.filter((id) => domaines.every((dom) => notes.some((n) => n.eleveId === id && n.domaine === dom))).length,
+    attendus: ids.length,
+    aRenforcer: notes.filter((n) => n.niveau === 'a_renforcer').length,
+  };
+  if (cycle !== 'creche') return { carnets };
+  const evts = db.evenementsCreche.filter((e) => e.date === auj && inscrits.has(e.eleveId));
+  const arrives = new Set(evts.filter((e) => e.type === 'arrivee').map((e) => e.eleveId));
+  const endormi = (id: string) => {
+    const dernier = (t: string) => evts.filter((e) => e.eleveId === id && e.type === t).map((e) => e.heure).sort().at(-1);
+    const debut = dernier('sieste_debut');
+    return !!debut && (dernier('sieste_fin') ?? '') < debut;
+  };
+  const absents = new Set(db.presences.filter((p) => p.statut === 'absent' && db.appels.some((a) => a.id === p.appelId && a.date === auj)).map((p) => p.eleveId));
+  return {
+    carnets,
+    journalCreche: {
+      arrives: arrives.size,
+      repas: evts.filter((e) => e.type === 'repas').length,
+      siestes: ids.filter(endormi).length,
+      changes: evts.filter((e) => e.type === 'change').length,
+      sansArrivee: ids.filter((id) => !arrives.has(id) && !absents.has(id)).map((id) => db.eleves.find((e) => e.id === id)!.prenom),
+    },
+  };
+}
+
 export const ROUTES_DASHBOARD: Route[] = [
   {
     methode: 'GET',
@@ -117,7 +154,7 @@ export const ROUTES_DASHBOARD: Route[] = [
 
       const noms = (id: string) => {
         const m = db.membres.find((x) => x.id === id);
-        return m ? `${m.prenom} ${m.nom}` : 'Un membre';
+        return m ? `${m.prenom} ${m.nom}` : id === 'systeme' ? 'Automatique' : 'Un membre';
       };
       const activites = [...db.audit]
         .filter((a) => !/^(connexion|auth|deconnexion)/i.test(a.action))
@@ -132,6 +169,7 @@ export const ROUTES_DASHBOARD: Route[] = [
         .map((e) => ({ date: e.debut.slice(0, 10), titre: e.titre }));
 
       return {
+        ...blocsPrescolaires(ctx, classes),
         espace: ctx.espace,
         date: auj,
         eleves: effectif,

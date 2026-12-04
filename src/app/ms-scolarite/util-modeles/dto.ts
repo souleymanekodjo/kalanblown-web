@@ -335,6 +335,10 @@ export interface EcheanceDto {
 }
 
 export interface DashboardDto {
+  /** Journée de la crèche : présent dans l'espace crèche seulement. */
+  journalCreche?: { arrives: number; repas: number; siestes: number; changes: number; sansArrivee: string[] };
+  /** Avancement des carnets de la période : espaces crèche et maternelle. */
+  carnets?: { periode: string; complets: number; attendus: number; aRenforcer: number };
   espace: string;
   date: string;
   eleves: number;
@@ -857,6 +861,8 @@ export interface ConversationDto {
   dernier: { contenu: string; dateHeure: string; sens: 'ecole' | 'famille' };
   nonLus: number;
   total: number;
+  archivee: boolean;
+  peutArchiver: boolean;
 }
 
 export interface MessageDto {
@@ -920,6 +926,7 @@ export interface EvenementDto {
   type: 'periode' | 'cloture' | 'conseil' | 'bulletins' | 'echeance' | 'vacances' | 'reunion' | 'sortie' | 'examen' | 'autre';
   cycles: CycleCode[];
   classes: string[];
+  classeIds: string[];
   visibleFamilles: boolean;
   rappel: 'aucun' | 'j-1' | 'j-2' | 'j-7';
   auto: boolean;

@@ -1,6 +1,7 @@
 import { Contexte, Handler, MethodeApi, ReponseApi, RequeteApi, Route } from './contexte';
 import { ErreurApi, introuvable, nonAuthentifie } from './erreurs';
 import { Db } from '../../util-modeles/db';
+import { amorcerPlanificateur, executerPlanifications } from './planificateur';
 import { synchroniserTaches } from './taches';
 
 interface RouteCompilee extends Route {
@@ -43,9 +44,13 @@ export function executer(db: Db, req: RequeteApi): ReponseApi {
     const membre = req.token ? (db.membres.find((m) => m.id === req.token) ?? null) : null;
     if (!trouve.route.publique && (!membre || membre.statut === 'suspendu')) throw nonAuthentifie();
     const ctx = new Contexte(db, trouve.params, req.url, req.body, membre);
-    const body = (trouve.route.handler as Handler)(ctx);
     const modifie = req.methode !== 'GET';
-    if (modifie) synchroniserTaches(db);
+    if (modifie) amorcerPlanificateur(db);
+    const body = (trouve.route.handler as Handler)(ctx);
+    if (modifie) {
+      executerPlanifications(db);
+      synchroniserTaches(db);
+    }
     return { status: req.methode === 'POST' && body !== undefined ? 201 : 200, body: body ?? null, modifie };
   } catch (e) {
     if (e instanceof ErreurApi) return { status: e.status, body: { message: e.message, details: e.details }, modifie: false };

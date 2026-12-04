@@ -95,6 +95,23 @@ type Formulaire = Omit<EvenementDto, 'id' | 'classes' | 'auto' | 'peutGerer'> & 
               }
             </span>
           </div>
+          <div class="ch">
+            Limiter à certaines classes (facultatif)
+            <span class="cases">
+              @for (c of classesFormulaire(); track c.id) {
+                <label
+                  ><input
+                    type="checkbox"
+                    [checked]="f.classeIds.includes(c.id)"
+                    (change)="basculerClasse(c.id)"
+                  />
+                  {{ c.nom }}</label
+                >
+              } @empty {
+                <span class="k">Cochez d'abord un cycle.</span>
+              }
+            </span>
+          </div>
           <label
             ><input
               type="checkbox"
@@ -152,6 +169,12 @@ export class FormulaireEvenement {
     CYCLES.filter((c) => this.d()?.cyclesGerables.includes(c.code)),
   );
 
+  /** Classes des cycles cochés. */
+  readonly classesFormulaire = computed(() => {
+    const cycles = this.formulaire()?.cycles ?? [];
+    return this.ref.classes().filter((c) => cycles.includes(c.cycle));
+  });
+
   constructor() {
     effect(() => {
       const espace = this.espace();
@@ -179,6 +202,7 @@ export class FormulaireEvenement {
         debut: auj,
         journee: true,
         cycles: g.length === 1 ? [...g] : [],
+        classeIds: [],
         visibleFamilles: true,
         rappel: 'j-1',
       });
@@ -197,6 +221,7 @@ export class FormulaireEvenement {
       fin: e.fin,
       journee: e.journee,
       cycles: [...e.cycles],
+      classeIds: [...e.classeIds],
       visibleFamilles: e.visibleFamilles,
       rappel: e.rappel,
     });
@@ -218,14 +243,15 @@ export class FormulaireEvenement {
     );
   }
   basculerCycle(c: CycleCode): void {
-    this.formulaire.update((f) =>
-      f
-        ? {
-            ...f,
-            cycles: f.cycles.includes(c) ? f.cycles.filter((x) => x !== c) : [...f.cycles, c],
-          }
-        : f,
-    );
+    this.formulaire.update((f) => {
+      if (!f) return f;
+      const cycles = f.cycles.includes(c) ? f.cycles.filter((x) => x !== c) : [...f.cycles, c];
+      const classes = this.ref.classes();
+      return { ...f, cycles, classeIds: f.classeIds.filter((id) => cycles.includes(classes.find((x) => x.id === id)!.cycle)) };
+    });
+  }
+  basculerClasse(id: string): void {
+    this.formulaire.update((f) => (f ? { ...f, classeIds: f.classeIds.includes(id) ? f.classeIds.filter((x) => x !== id) : [...f.classeIds, id] } : f));
   }
   enregistrer(): void {
     const f = this.formulaire();

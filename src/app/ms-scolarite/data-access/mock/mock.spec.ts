@@ -18,6 +18,37 @@ describe('faux backend', () => {
 
   const appeler = (methode: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, token: string | null, body?: unknown) => executer(db, { methode, url, body, token });
 
+  it('envoie les annonces programmées, les rappels et les relances quand l’horloge avance', () => {
+    const relancesAvant = db.relances.length;
+    appeler('PUT', '/api/demo/horloge', 'mb-keita', { maintenant: '2027-01-06T09:00' });
+    expect(db.annonces.some((a) => a.statut === 'programmee')).toBe(false);
+    expect(db.annonces.some((a) => a.titre.startsWith('Rappel : Réunion des parents') && a.auteurId === 'systeme')).toBe(false);
+    expect(db.relances.slice(relancesAvant).every((r) => r.automatique)).toBe(true);
+    expect(db.relances.length).toBeGreaterThan(relancesAvant);
+    const apres = db.relances.length;
+    appeler('PUT', '/api/demo/horloge', 'mb-keita', { maintenant: '2027-01-06T10:00' });
+    expect(db.relances.length).toBe(apres);
+  });
+
+  it('envoie le rappel d’un événement au jour prévu', () => {
+    appeler('PUT', '/api/demo/horloge', 'mb-keita', { maintenant: '2026-11-26T09:00' });
+    expect(db.annonces.some((a) => a.titre.startsWith('Rappel : Réunion des parents') && a.auteurId === 'systeme')).toBe(true);
+  });
+
+  it('limite un événement aux classes choisies', () => {
+    const r = appeler('POST', '/api/calendrier/evenements', 'mb-keita', { titre: 'Sortie', type: 'sortie', debut: '2026-12-15', journee: true, cycles: [], classeIds: ['cls-p2b'], visibleFamilles: true });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ cycles: ['primaire'], classeIds: ['cls-p2b'] });
+  });
+
+  it('archive une conversation puis la ressort au message suivant', () => {
+    const eleveId = db.messages[0].eleveId;
+    appeler('POST', `/api/communication/eleve/${eleveId}/archiver`, 'mb-keita', { archiver: true });
+    expect(db.conversationsArchivees).toEqual([eleveId]);
+    appeler('POST', '/api/communication/messages', 'mb-keita', { eleveId, contenu: 'Bonjour' });
+    expect(db.conversationsArchivees).toEqual([]);
+  });
+
   it('refuse les routes protégées sans jeton (401)', () => {
     expect(appeler('GET', '/api/bootstrap', null).status).toBe(401);
   });

@@ -26,6 +26,9 @@ export class CommunicationApi {
   lire(eleveId: string): Observable<FilMessagesDto> {
     return this.http.post<FilMessagesDto>(`/api/communication/eleve/${eleveId}/lire`, {});
   }
+  archiver(eleveId: string, archiver: boolean): Observable<{ archivee: boolean }> {
+    return this.http.post<{ archivee: boolean }>(`/api/communication/eleve/${eleveId}/archiver`, { archiver });
+  }
   envoyer(eleveId: string, contenu: string, pieceJointe?: string): Observable<MessageDto> {
     return this.http.post<MessageDto>('/api/communication/messages', { eleveId, contenu, pieceJointe });
   }

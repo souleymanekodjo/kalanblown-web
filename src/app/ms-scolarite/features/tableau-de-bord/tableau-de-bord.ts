@@ -44,6 +44,9 @@ import { ETAPES_BULLETIN, PRIORITES } from '../../util-modeles/libelles';
           @if (global() && d.finances; as f) {
             <kb-kpi [titre]="'Encaissé en ' + mois()" [valeur]="montant(f.encaisseMois)" [detail]="pctEncaisse(f) + ' % du montant attendu'" />
             <kb-kpi titre="Impayés à recouvrer" [valeur]="montant(f.impayes)" [detail]="f.famillesImpayes + ' familles · ' + f.famillesRetard + ' en retard'" [ton]="f.impayes ? 'alerte' : 'neutre'" />
+          } @else if (d.carnets; as c) {
+            <kb-kpi titre="Carnets complets" [valeur]="c.complets + ' / ' + c.attendus" [detail]="c.periode" [ton]="c.complets < c.attendus ? 'alerte' : 'succes'" />
+            <kb-kpi titre="Domaines à renforcer" [valeur]="c.aRenforcer" detail="sur la période" />
           } @else if (!global()) {
             <kb-kpi titre="Notes de la période" [valeur]="d.notes.pourcent + ' %'" [detail]="'clôture le ' + date(d.notes.cloture)" />
             <kb-kpi titre="Bulletins à valider" [valeur]="d.bulletinsAValider.length" [detail]="d.bulletinsAValider.join(', ') || 'rien en attente'" [ton]="d.bulletinsAValider.length ? 'alerte' : 'neutre'" />
@@ -52,6 +55,25 @@ import { ETAPES_BULLETIN, PRIORITES } from '../../util-modeles/libelles';
 
         <div class="grid-main">
           <div class="pile">
+            @if (d.journalCreche; as j) {
+              <section class="card">
+                <div class="tete"><h2 class="h">Journée de la crèche</h2><a class="btn sm" [routerLink]="['/', espace(), 'journal']">Ouvrir le journal</a></div>
+                <div class="grid-4">
+                  <kb-kpi titre="Arrivées" [valeur]="j.arrives + ' / ' + d.eleves" />
+                  <kb-kpi titre="Repas notés" [valeur]="j.repas" />
+                  <kb-kpi titre="Siestes en cours" [valeur]="j.siestes" />
+                  <kb-kpi titre="Changes" [valeur]="j.changes" />
+                </div>
+                @if (j.sansArrivee.length) { <p class="k">Pas encore arrivés : {{ j.sansArrivee.join(', ') }}.</p> }
+              </section>
+            }
+            @if (d.carnets; as c) {
+              <section class="card">
+                <div class="tete"><h2 class="h">Carnets · {{ c.periode }}</h2><a class="btn sm" [routerLink]="['/', espace(), espace() === 'creche' ? 'developpement' : 'carnet']">{{ espace() === 'creche' ? 'Développement' : 'Carnet de suivi' }}</a></div>
+                <kb-progress [pourcent]="c.attendus ? arrondi((c.complets / c.attendus) * 100) : 0" />
+                <p class="k">{{ c.complets }} carnets complets sur {{ c.attendus }} · {{ c.aRenforcer }} domaine(s) à renforcer.</p>
+              </section>
+            }
             @if (global()) {
               <section class="card">
                 <h2 class="h">Effectifs et présence par cycle</h2>

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Bandeau, EtatVide, Kpi, PageHeader, Progress } from '@shared/ui/petits-composants';
+import { imprimer } from '@shared/export/export';
 import { Toasts } from '@shared/ui/toasts';
 import { messageErreur } from '@shared/utils/erreurs';
 import { PrescolaireApi } from '../../data-access/api/prescolaire-api';
@@ -19,6 +20,8 @@ const NIVEAUX: { v: NiveauDeveloppement; l: string }[] = [
   imports: [PageHeader, Kpi, Progress, Bandeau, EtatVide, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    .zone-impression { break-before: avoid; } .a4 { break-after: page; padding: 8px; } .a4 td { white-space: normal; }
+    .signatures { display: flex; justify-content: space-between; margin-top: 48px; }
     .zone { overflow-x: auto; } .tbl td, .tbl th { white-space: nowrap; }
     .niv { display: inline-flex; border: 1px solid var(--kb-bord-fort); border-radius: 10px; overflow: hidden; }
     .niv button { padding: 5px 9px; border: 0; background: var(--kb-surface); font: inherit; font-size: 12px; color: var(--kb-texte-2); cursor: pointer; border-right: 1px solid var(--kb-bord-fort); } .niv button:last-child { border-right: 0; }
@@ -30,13 +33,31 @@ const NIVEAUX: { v: NiveauDeveloppement; l: string }[] = [
   `,
   template: `
     @if (d(); as d) {
-      <kb-page-header [titre]="(cycle() === 'creche' ? 'Développement · ' : 'Carnet de développement · ') + d.classe.nom" [sousTitre]="d.periode.libelle + ' · ' + d.classe.effectif + ' enfants · ' + d.renseignes + ' carnets complets'">
+      <kb-page-header class="no-print" [titre]="(cycle() === 'creche' ? 'Développement · ' : 'Carnet de développement · ') + d.classe.nom" [sousTitre]="d.periode.libelle + ' · ' + d.classe.effectif + ' enfants · ' + d.renseignes + ' carnets complets'">
         <div class="barre">
           @if (d.classes.length > 1) { <select class="inp" aria-label="Groupe" [ngModel]="d.classe.id" (ngModelChange)="classeId.set($event)">@for (c of d.classes; track c.id) { <option [value]="c.id">{{ c.nom }}</option> }</select> }
+          @if (d.lignes.length) { <button type="button" class="btn" (click)="imprimerCarnets()">Imprimer les carnets (PDF)</button> }
           <select class="inp" aria-label="Période" [ngModel]="d.periode.id" (ngModelChange)="periode.set($event)">@for (p of d.periodes; track p.id) { <option [value]="p.id">{{ p.libelle }}</option> }</select>
         </div>
       </kb-page-header>
-      <div class="page">
+      <div class="zone-impression print-only">
+        @for (l of d.lignes; track l.eleveId) {
+          <article class="a4">
+            <h2>Carnet de développement · {{ d.periode.libelle }}</h2>
+            <p><strong>{{ l.nom }}</strong> · {{ d.classe.nom }}</p>
+            <table class="tbl">
+              <thead><tr><th>Domaine</th><th>Niveau</th><th>Observation</th></tr></thead>
+              <tbody>
+                @for (dom of d.domaines; track dom) {
+                  <tr><td>{{ dom }}</td><td>{{ libelle(l.niveaux[dom]?.niveau) }}</td><td>{{ l.niveaux[dom]?.observation }}</td></tr>
+                }
+              </tbody>
+            </table>
+            <p class="signatures"><span>L'enseignant(e)</span><span>La direction</span><span>La famille</span></p>
+          </article>
+        }
+      </div>
+      <div class="page no-print">
         @if (erreur()) { <kb-bandeau ton="danger">{{ erreur() }}</kb-bandeau> }
         <div class="grid-4">
           <kb-kpi titre="Carnets complets" [valeur]="d.renseignes + ' / ' + d.attendus" [ton]="d.renseignes < d.attendus ? 'alerte' : 'succes'" />
@@ -93,6 +114,12 @@ export class GrilleDeveloppement {
       const p = this.periode();
       untracked(() => this.api.developpement(c, id, p).subscribe({ next: (d) => this.d.set(d), error: (e) => this.erreur.set(messageErreur(e)) }));
     });
+  }
+  libelle(n: NiveauDeveloppement | undefined): string {
+    return NIVEAUX.find((x) => x.v === n)?.l ?? 'Non évalué';
+  }
+  imprimerCarnets(): void {
+    imprimer();
   }
   noter(l: LigneDeveloppementDto, domaine: string, niveau: NiveauDeveloppement): void {
     const d = this.d()!;

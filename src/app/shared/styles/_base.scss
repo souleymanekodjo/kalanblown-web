@@ -610,8 +610,9 @@ textarea.inp {
   gap: 4px;
   padding: 0 var(--kb-gouttiere);
   margin-top: 16px;
-  border-bottom: 1px solid var(--kb-bord);
-  overflow-x: auto;
+  // Filet en ombre : un débordement d'1px ferait apparaître une barre de défilement verticale.
+  box-shadow: inset 0 -1px var(--kb-bord);
+  overflow: auto hidden;
   a,
   button {
     display: inline-flex;
@@ -625,7 +626,6 @@ textarea.inp {
     border: 0;
     background: transparent;
     border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
     text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
